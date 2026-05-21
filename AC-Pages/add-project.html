@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add - N1cePortofolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .add-hero {
+            background: var(--grad-hero);
+            padding: 8rem 0 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .add-hero .hero-dots {
+            position: absolute;
+            inset: 0;
+        }
+        
+        .add-card {
+            background: var(--clr-surface);
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+        }
+        
+        .add-card h3 {
+            font-size: 1.15rem;
+            margin-bottom: 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--clr-border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .add-card h3 i {
+            color: var(--clr-blue);
+        }
+        
+        .section-toggle {
+            display: none;
+        }
+        
+        .section-toggle.visible {
+            display: block;
+        }
+        
+        .img-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        
+        .img-preview-item {
+            aspect-ratio: 16/10;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1.5px solid var(--clr-border);
+            position: relative;
+            background: var(--clr-bg-alt);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--clr-muted);
+            font-family: var(--ff-mono);
+        }
+        
+        .img-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .img-preview-item .remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            background: rgba(220, 50, 50, 0.85);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .drop-zone {
+            border: 2px dashed var(--clr-border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--clr-bg);
+        }
+        
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--clr-blue);
+            background: rgba(16, 152, 247, 0.04);
+        }
+        
+        .drop-zone i {
+            font-size: 2.5rem;
+            color: var(--clr-blue);
+            opacity: 0.5;
+        }
+        
+        .drop-zone p {
+            color: var(--clr-muted);
+            font-size: 0.88rem;
+            margin: 0.5rem 0 0;
+        }
+        
+        .code-output {
+            background: #1a1f1f;
+            border: 1.5px solid var(--clr-border-dk);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            font-family: var(--ff-mono);
+            font-size: 0.82rem;
+            color: #a8d8a8;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+        
+        .info-box {
+            background: rgba(16, 152, 247, 0.06);
+            border: 1.5px solid rgba(16, 152, 247, 0.2);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .info-box.warning {
+            background: rgba(255, 183, 77, 0.07);
+            border-color: rgba(255, 183, 77, 0.25);
+        }
+        
+        .info-box.success {
+            background: rgba(158, 178, 93, 0.07);
+            border-color: rgba(158, 178, 93, 0.25);
+        }
+        
+        .info-box h5 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .info-box p,
+        .info-box li {
+            font-size: 0.87rem;
+        }
+        
+        .step-list {
+            counter-reset: step;
+            list-style: none;
+            padding: 0;
+        }
+        
+        .step-list li {
+            counter-increment: step;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 1.25rem;
+        }
+        
+        .step-list li::before {
+            content: counter(step);
+            min-width: 28px;
+            height: 28px;
+            background: var(--grad-blue);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--ff-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+        
+        .step-list li strong {
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+        
+        .step-list li p {
+            font-size: 0.87rem;
+            margin: 0;
+        }
+        
+        code.inline {
+            background: var(--clr-bg-alt);
+            border: 1px solid var(--clr-border);
+            border-radius: 4px;
+            padding: 0.1rem 0.4rem;
+            font-family: var(--ff-mono);
+            font-size: 0.82rem;
+            color: var(--clr-blue);
+        }
+        
+        .tag-input-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            padding: 0.6rem;
+            background: var(--clr-bg);
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius);
+            min-height: 46px;
+            cursor: text;
+            transition: var(--transition);
+        }
+        
+        .tag-input-area:focus-within {
+            border-color: var(--clr-blue);
+            box-shadow: 0 0 0 3px rgba(16, 152, 247, 0.1);
+        }
+        
+        .tag-chip-rm {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.6rem;
+            background: rgba(16, 152, 247, 0.1);
+            border: 1px solid rgba(16, 152, 247, 0.25);
+            border-radius: 999px;
+            font-family: var(--ff-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--clr-blue);
+        }
+        
+        .tag-chip-rm button {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.8rem;
+            line-height: 1;
+            opacity: 0.6;
+        }
+        
+        .tag-chip-rm button:hover {
+            opacity: 1;
+        }
+        
+        .tag-input-field {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-family: var(--ff-body);
+            font-size: 0.92rem;
+            color: var(--clr-text);
+            min-width: 120px;
+            flex: 1;
+        }
+    </style>
+    <style>
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-left: 1rem
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--clr-border, rgba(255, 255, 255, .15));
+            color: rgba(246, 248, 255, .55);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: .75rem;
+            font-family: var(--ff-mono, monospace);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em
+        }
+        
+        .lang-btn:hover {
+            border-color: var(--clr-blue, #1098f7);
+            color: var(--clr-blue, #1098f7)
+        }
+        
+        .lang-btn.active {
+            border-color: var(--clr-green, #00e5a0);
+            color: var(--clr-green, #00e5a0);
+            background: rgba(0, 229, 160, .07)
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="site-nav" id="mainNav">
+        <a href="../index.html" class="logo"><span class="lb">[</span><span class="lg">N1ce</span><span class="lb">]</span>Portofolio</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html" data-i18n="nav_home">Acasă</a></li>
+            <li><a href="../Pages/Despre.html" data-i18n="nav_about">Despre</a></li>
+            <li><a href="../Pages/Proiecte.html" class="active" data-i18n="nav_projects">Proiecte</a></li>
+            <li><a href="../Pages/Contact.html" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="I18N.set('en')">EN</button>
+            <button class="lang-btn" data-lang="ru" onclick="I18N.set('ru')">RU</button>
+            <button class="lang-btn" data-lang="ro" onclick="I18N.set('ro')">RO</button>
+        </div>
+        <button class="nav-toggle" onclick="toggleNav()"><i class="bi bi-list"></i></button>
+    </nav>
+
+    <div class="add-hero">
+        <div class="hero-dots"></div>
+        <div class="container position-relative">
+            <div style="font-family:var(--ff-mono);font-size:0.78rem;color:rgba(246,248,255,0.35);margin-bottom:0.5rem;" data-i18n="add_tag">// Generator proiecte</div>
+            <h1 style="color:var(--clr-light);font-size:clamp(2rem,4vw,3rem);"><span data-i18n="add_title">Adaugă un</span> <span style="color:var(--clr-blue);" data-i18n="add_title_hl">proiect nou</span></h1>
+            <p style="color:rgba(246,248,255,0.55);max-width:540px;margin-top:1rem;" data-i18n="add_desc">Completează formularul — generezi automat codul pentru projects.js. Copiezi, lipești, gata.</p>
+        </div>
+    </div>
+
+    <section style="padding-top:3rem;">
+        <div class="container">
+            <div class="row g-4">
+
+                <div class="col-lg-7">
+
+                    <div class="info-box warning mb-4">
+                        <h5><i class="bi bi-exclamation-triangle" style="color:#f59e0b;"></i> De ce nu poți salva direct de pe site?</h5>
+                        <p style="margin:0;">Un site static (HTML + JS fără server) <strong>nu poate scrie fișiere pe disc</strong>. Pentru a salva datele automat ai nevoie de un backend (Node.js, PHP, Python Flask etc.) sau un serviciu cloud. <strong>Soluția actuală</strong>:
+                            generezi codul mai jos și îl copiezi manual în <code class="inline">projects.js</code>. E un singur copy-paste.</p>
+                    </div>
+
+                    <div class="add-card">
+                        <h3><i class="bi bi-info-circle"></i> Informații generale</h3>
+
+                        <div class="fg-group">
+                            <label>ID unic <span style="color:red">*</span></label>
+                            <input type="text" id="f-id" placeholder="ex: my-cool-app  (fără spații, litere mici)" oninput="autoSlug(this)">
+                            <div style="font-family:var(--ff-mono);font-size:0.73rem;color:var(--clr-muted);margin-top:0.3rem;">Folosit în URL: <span id="preview-url" style="color:var(--clr-blue);">project.html?id=...</span></div>
+                        </div>
+
+                        <div class="fg-group">
+                            <label>Titlu proiect <span style="color:red">*</span></label>
+                            <input type="text" id="f-title" placeholder="ex: Language Binder">
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-4">
+                                <div class="fg-group">
+                                    <label>Categorie <span style="color:red">*</span></label>
+                                    <select id="f-cat" onchange="onCatChange()" class="form-select">
+                                        <option value="">— alege —</option>
+                                        <option value="desktop">🖥️ Desktop</option>
+                                        <option value="web">🌐 Web</option>
+                                        <option value="design">🎨 Design</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="fg-group">
+                                    <label>Emoji</label>
+                                    <input type="text" id="f-emoji" placeholder="📦" maxlength="4" style="font-size:1.4rem;text-align:center;">
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="fg-group">
+                                    <label>An</label>
+                                    <input type="text" id="f-year" placeholder="2024">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="fg-group">
+                            <label>Status</label>
+                            <select id="f-status" class="form-select">
+                                <option>Finalizat</option>
+                                <option>În progres</option>
+                                <option>Open Source</option>
+                                <option>Arhivat</option>
+                            </select>
+                        </div>
+
+                        <div class="fg-group">
+                            <label>Descriere scurtă (pe card) <span style="color:red">*</span></label>
+                            <input type="text" id="f-short" placeholder="O propoziție despre ce face proiectul">
+                        </div>
+
+                        <div class="fg-group">
+                            <label>Descriere completă <span style="color:red">*</span></label>
+                            <textarea id="f-desc" placeholder="Descrie în detaliu ce face proiectul, cum funcționează, ce probleme rezolvă..." style="min-height:110px;"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="add-card">
+                        <h3><i class="bi bi-link-45deg"></i> Link-uri</h3>
+
+                        <div id="section-app" class="section-toggle">
+                            <div class="fg-group">
+                                <label>Link GitHub</label>
+                                <input type="url" id="f-github" placeholder="https://github.com/user/repo">
+                            </div>
+                            <div class="fg-group">
+                                <label>Link Download</label>
+                                <input type="url" id="f-download" placeholder="https://... (lasă gol dacă nu există)">
+                            </div>
+                            <div class="fg-group">
+                                <label>Link Demo (web)</label>
+                                <input type="url" id="f-demo" placeholder="https://... (opțional)">
+                            </div>
+                        </div>
+
+                        <div id="section-design" class="section-toggle">
+                            <div class="fg-group">
+                                <label>Link Figma</label>
+                                <input type="url" id="f-figma" placeholder="https://www.figma.com/...">
+                            </div>
+                        </div>
+
+                        <div id="section-empty" style="color:var(--clr-muted);font-size:0.87rem;font-family:var(--ff-mono);">← Alege mai întâi categoria</div>
+                    </div>
+
+                    <div class="add-card" id="section-langs-card">
+                        <h3><i class="bi bi-code-slash"></i> Tehnologii / Limbaje</h3>
+                        <div class="tag-input-area" id="lang-tags-area" onclick="document.getElementById('lang-input').focus()">
+                            <input type="text" class="tag-input-field" id="lang-input" placeholder="Scrie un limbaj și apasă Enter..." onkeydown="addLangTag(event)">
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--clr-muted);margin-top:0.4rem;">Enter sau virgulă pentru a adăuga · Click pe × pentru a șterge</div>
+                    </div>
+
+                    <div class="add-card">
+                        <h3><i class="bi bi-images"></i> Screenshots / Imagini</h3>
+
+                        <div class="info-box mb-3">
+                            <h5><i class="bi bi-info-circle" style="color:var(--clr-blue);"></i> Cum funcționează imaginile</h5>
+                            <p style="margin:0;">Adaugă imaginile în folderul <code class="inline">images/[id-proiect]/</code> din proiectul tău, apoi treci căile mai jos. Previzualizarea funcționează doar dacă fișierele există deja.</p>
+                        </div>
+
+                        <div id="img-preview-grid" class="img-preview-grid"></div>
+
+                        <div class="fg-group" style="margin-top:1rem;">
+                            <label>Adaugă cale imagine</label>
+                            <div style="display:flex;gap:0.5rem;">
+                                <input type="text" id="f-img-path" placeholder="images/id-proiect/screen1.png" style="flex:1;">
+                                <button onclick="addImagePath()" class="btn-blue" style="white-space:nowrap;padding:0.8rem 1.25rem;border-radius:var(--radius);border:none;cursor:pointer;background:var(--grad-blue);color:#fff;font-family:var(--ff-display);font-weight:700;font-size:0.88rem;box-shadow:var(--shadow-blue);">
+                                    <i class="bi bi-plus-lg"></i> Adaugă
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="font-size:0.78rem;color:var(--clr-muted);">
+                            Sau generează căi automat:
+                            <input type="number" id="f-img-count" min="1" max="20" value="3" style="width:50px;border:1px solid var(--clr-border);border-radius:6px;padding:2px 6px;font-family:var(--ff-mono);font-size:0.8rem;background:var(--clr-bg);color:var(--clr-text);">                            imagini →
+                            <button onclick="generateImagePaths()" style="border:none;background:none;color:var(--clr-blue);font-family:var(--ff-mono);font-size:0.78rem;cursor:pointer;text-decoration:underline;">generează</button>
+                        </div>
+                    </div>
+
+                    <button onclick="generateCode()" class="btn-green" style="width:100%;justify-content:center;padding:1rem;font-size:1rem;border-radius:var(--radius);box-shadow:var(--shadow-green);">
+                        <i class="bi bi-code-square"></i> Generează codul pentru projects.js
+                    </button>
+
+                </div>
+
+                <div class="col-lg-5">
+
+                    <div class="add-card">
+                        <h3><i class="bi bi-list-ol"></i> Cum adaugi un proiect</h3>
+                        <ul class="step-list">
+                            <li>
+                                <div>
+                                    <strong>Completează formularul</strong>
+                                    <p>Introdu toate datele proiectului: titlu, categorie, descriere, link-uri și imagini.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Adaugă imaginile pe disc</strong>
+                                    <p>Creează folderul <code class="inline">images/[id-proiect]/</code> și pune acolo screenshots-urile (<code class="inline">screen1.png</code>, <code class="inline">screen2.png</code> etc.).</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Generează codul</strong>
+                                    <p>Apasă butonul de generare. Codul apare mai jos gata de copiat.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Deschide <code class="inline">projects.js</code></strong>
+                                    <p>În orice editor de cod (VS Code, Notepad++ etc.) deschide fișierul <code class="inline">projects.js</code>.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Lipești codul înainte de <code class="inline">];</code></strong>
+                                    <p>Găsești ultima acoladă <code class="inline">},</code> din array și lipești noul bloc imediat după ea, înainte de <code class="inline">];</code> de la final.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <div>
+                                    <strong>Salvezi și gata! 🎉</strong>
+                                    <p>Deschizi <code class="inline">Proiecte.html</code> în browser — noul proiect apare automat cu cardul și pagina sa de detalii.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="add-card" id="output-card" style="display:none;">
+                        <h3><i class="bi bi-check-circle" style="color:var(--clr-green);"></i> Cod generat — copiază în projects.js</h3>
+                        <div class="info-box success mb-3">
+                            <h5 style="color:var(--clr-green);"><i class="bi bi-clipboard-check"></i> Instrucțiune rapidă</h5>
+                            <p style="margin:0;">Deschide <code class="inline">projects.js</code> → găsește ultimul <code class="inline">},</code> → lipești blocul de mai jos imediat după el, înainte de <code class="inline">];</code>.</p>
+                        </div>
+                        <pre class="code-output" id="code-output"></pre>
+                        <button onclick="copyCode()" class="btn-blue mt-3" style="width:100%;justify-content:center;padding:0.85rem;border-radius:var(--radius);border:none;cursor:pointer;background:var(--grad-blue);color:#fff;font-family:var(--ff-display);font-weight:700;font-size:0.92rem;box-shadow:var(--shadow-blue);">
+                            <i class="bi bi-clipboard"></i> <span id="copy-btn-text">Copiază codul</span>
+                        </button>
+                    </div>
+
+                    <div class="add-card">
+                        <h3><i class="bi bi-server"></i> Vrei salvare automată?</h3>
+                        <p style="font-size:0.9rem;margin-bottom:1.25rem;">Un site pur static nu poate salva fișiere. Iată 3 opțiuni ordonate de la simplu la complex:</p>
+                        <div style="display:flex;flex-direction:column;gap:0.85rem;">
+                            <div style="padding:1rem;background:var(--clr-bg-alt);border-radius:var(--radius);border:1px solid var(--clr-border);">
+                                <div style="font-family:var(--ff-mono);font-size:0.75rem;color:var(--clr-green);font-weight:600;margin-bottom:0.4rem;">OPȚIUNEA 1 — Recomandat acum</div>
+                                <strong style="font-size:0.9rem;">Copy-paste manual (metoda actuală)</strong>
+                                <p style="font-size:0.83rem;margin:0.3rem 0 0;">Zero setup. Generezi codul de pe această pagină și îl copiezi în <code class="inline">projects.js</code>. Durează 30 secunde.</p>
+                            </div>
+                            <div style="padding:1rem;background:var(--clr-bg-alt);border-radius:var(--radius);border:1px solid var(--clr-border);">
+                                <div style="font-family:var(--ff-mono);font-size:0.75rem;color:var(--clr-blue);font-weight:600;margin-bottom:0.4rem;">OPȚIUNEA 2 — Cu GitHub Pages + Action</div>
+                                <strong style="font-size:0.9rem;">GitHub Pages + GitHub API</strong>
+                                <p style="font-size:0.83rem;margin:0.3rem 0 0;">Poți scrie un script care face commit direct în repo prin <code class="inline">GitHub REST API</code> cu un token personal. Fără server, dar necesită token.</p>
+                            </div>
+                            <div style="padding:1rem;background:var(--clr-bg-alt);border-radius:var(--radius);border:1px solid var(--clr-border);">
+                                <div style="font-family:var(--ff-mono);font-size:0.75rem;color:var(--clr-muted);font-weight:600;margin-bottom:0.4rem;">OPȚIUNEA 3 — Backend propriu</div>
+                                <strong style="font-size:0.9rem;">Node.js / PHP / Python Flask</strong>
+                                <p style="font-size:0.83rem;margin:0.3rem 0 0;">Server propriu cu endpoint POST care scrie în <code class="inline">projects.js</code>. Maxim control, necesită hosting cu server (nu doar fișiere statice).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="container text-center">
+            <div class="f-logo mb-1"><span class="fb">[</span><span class="fg">N1ce</span><span class="fb">]</span>Portofolio</div>
+            <p style="color:rgba(246,248,255,0.38);font-size:0.84rem;margin-bottom:0;">Esanu Cristian — Developer &amp; Designer · Cahul, Moldova</p>
+            <div class="f-links">
+                <a href="../index.html" data-i18n="nav_home">Acasă</a>
+                <a href="../Pages/Despre.html" data-i18n="nav_about">Despre</a>
+                <a href="../Pages/Proiecte.html" data-i18n="nav_projects">Proiecte</a>
+                <a href="../Pages/Contact.html" data-i18n="nav_contact">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let langTags = [];
+        let imagePaths = [];
+
+        function autoSlug(el) {
+            el.value = el.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
+            document.getElementById('preview-url').textContent = `project.html?id=${el.value || '...'}`;
+        }
+
+        function onCatChange() {
+            const cat = document.getElementById('f-cat').value;
+            document.getElementById('section-app').classList.toggle('visible', cat === 'desktop' || cat === 'web');
+            document.getElementById('section-design').classList.toggle('visible', cat === 'design');
+            document.getElementById('section-empty').style.display = cat ? 'none' : 'block';
+            document.getElementById('section-langs-card').style.display = cat === 'design' ? 'none' : 'block';
+            const id = document.getElementById('f-id').value;
+            if (id) document.getElementById('f-img-path').placeholder = `images/${id}/screen1.png`;
+        }
+
+        function addLangTag(e) {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const val = e.target.value.trim().replace(/,$/, '');
+                if (val && !langTags.includes(val)) {
+                    langTags.push(val);
+                    renderLangTags();
+                }
+                e.target.value = '';
+            }
+        }
+
+        function removeLangTag(tag) {
+            langTags = langTags.filter(t => t !== tag);
+            renderLangTags();
+        }
+
+        function renderLangTags() {
+            const area = document.getElementById('lang-tags-area');
+            const input = document.getElementById('lang-input');
+            area.innerHTML = '';
+            langTags.forEach(t => {
+                const chip = document.createElement('span');
+                chip.className = 'tag-chip-rm';
+                chip.innerHTML = `${t}<button onclick="removeLangTag('${t}')">×</button>`;
+                area.appendChild(chip);
+            });
+            area.appendChild(input);
+        }
+
+        function addImagePath() {
+            const v = document.getElementById('f-img-path').value.trim();
+            if (!v) return;
+            if (!imagePaths.includes(v)) {
+                imagePaths.push(v);
+                renderImagePreviews();
+            }
+            document.getElementById('f-img-path').value = '';
+        }
+
+        function removeImage(idx) {
+            imagePaths.splice(idx, 1);
+            renderImagePreviews();
+        }
+
+        function renderImagePreviews() {
+            const grid = document.getElementById('img-preview-grid');
+            grid.innerHTML = imagePaths.length === 0 ?
+                '<div style="color:var(--clr-muted);font-size:0.83rem;font-family:var(--ff-mono);padding:0.5rem 0;">Nicio imagine adăugată</div>' :
+                '';
+            imagePaths.forEach((src, i) => {
+                const item = document.createElement('div');
+                item.className = 'img-preview-item';
+                item.innerHTML = `
+                <img src="${src}" alt="img ${i+1}" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+                <div style="display:none;flex-direction:column;align-items:center;gap:0.25rem;padding:0.5rem;text-align:center;">
+                    <i class="bi bi-image" style="font-size:1.5rem;color:var(--clr-border);"></i>
+                    <span style="font-size:0.65rem;word-break:break-all;">${src}</span>
+                </div>
+                <button class="remove-btn" onclick="removeImage(${i})">×</button>
+            `;
+                grid.appendChild(item);
+            });
+        }
+
+        function generateImagePaths() {
+            const id = document.getElementById('f-id').value.trim() || 'project';
+            const cnt = parseInt(document.getElementById('f-img-count').value) || 3;
+            imagePaths = [];
+            for (let i = 1; i <= cnt; i++) {
+                imagePaths.push(`images/${id}/screen${i}.png`);
+            }
+            renderImagePreviews();
+        }
+
+        function generateCode() {
+            const id = document.getElementById('f-id').value.trim();
+            const title = document.getElementById('f-title').value.trim();
+            const cat = document.getElementById('f-cat').value;
+            const emoji = document.getElementById('f-emoji').value.trim() || '📦';
+            const year = document.getElementById('f-year').value.trim() || new Date().getFullYear();
+            const status = document.getElementById('f-status').value;
+            const short = document.getElementById('f-short').value.trim();
+            const desc = document.getElementById('f-desc').value.trim();
+
+            if (!id || !title || !cat || !short || !desc) {
+                alert('⚠️ Completează câmpurile obligatorii: ID, Titlu, Categorie, Descriere scurtă și Descriere completă.');
+                return;
+            }
+
+            const github = document.getElementById('f-github') ?.value.trim() || '';
+            const download = document.getElementById('f-download') ?.value.trim() || '';
+            const demo = document.getElementById('f-demo') ?.value.trim() || '';
+            const figma = document.getElementById('f-figma') ?.value.trim() || '';
+
+            const imgs = imagePaths.length ? imagePaths : [];
+            const langs = cat !== 'design' ? langTags : [];
+
+            let code = `\n  {\n`;
+            code += `    id:          "${id}",\n`;
+            code += `    title:       "${title}",\n`;
+            code += `    category:    "${cat}",\n`;
+            code += `    emoji:       "${emoji}",\n`;
+            code += `    shortDesc:   "${short}",\n`;
+            code += `    description: "${desc.replace(/"/g, '\\"').replace(/\n/g, '\\n')}",\n`;
+            code += `    year:        "${year}",\n`;
+            code += `    status:      "${status}",\n`;
+
+            if (cat !== 'design') {
+                code += `    languages:   [${langs.map(l => `"${l}"`).join(', ')}],\n`;
+            if (download) code += `    downloadUrl: "${download}",\n`;
+            if (github)   code += `    githubUrl:   "${github}",\n`;
+            if (demo)     code += `    demoUrl:     "${demo}",\n`;
+        } else {
+            if (figma)    code += `    figmaUrl:    "${figma}",\n`;
+        }
+
+        if (imgs.length) {
+            code += `    screenshots: [\n`;
+            imgs.forEach(s => { code += `      "${s}",\n`; });
+            code += `    ],\n`;
+        } else {
+            code += `    screenshots: [],\n`;
+        }
+
+        code += `  },`;
+
+        document.getElementById('code-output').textContent = code;
+        document.getElementById('output-card').style.display = 'block';
+        document.getElementById('output-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyCode() {
+        const txt = document.getElementById('code-output').textContent;
+        navigator.clipboard.writeText(txt).then(() => {
+            const btn = document.getElementById('copy-btn-text');
+            btn.textContent = '✓ Copiat!';
+            setTimeout(() => btn.textContent = 'Copiază codul', 2000);
+        });
+    }
+
+    I18N.init();
+    function toggleNav() {
+        document.getElementById('navLinks').classList.toggle('open');
+    }
+    window.addEventListener('scroll', () => {
+        document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    renderImagePreviews();
+    </script>
+
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Sus"><i class="bi bi-arrow-up"></i></button>
+    <script src="../Language/i18n.js"></script>
+</body>
+
+</html>

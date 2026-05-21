@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About - N1cePortofolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-left: 1rem
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--clr-border, rgba(255, 255, 255, .15));
+            color: rgba(246, 248, 255, .55);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: .75rem;
+            font-family: var(--ff-mono, monospace);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em
+        }
+        
+        .lang-btn:hover {
+            border-color: var(--clr-blue, #1098f7);
+            color: var(--clr-blue, #1098f7)
+        }
+        
+        .lang-btn.active {
+            border-color: var(--clr-green, #00e5a0);
+            color: var(--clr-green, #00e5a0);
+            background: rgba(0, 229, 160, .07)
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav" id="mainNav">
+        <a href="../index.html" class="logo"><span class="lb">[</span><span class="lg">N1ce</span><span class="lb">]</span>Portofolio</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html" data-i18n="nav_home">Acasă</a></li>
+            <li><a href="Despre.html" class="active" data-i18n="nav_about">Despre</a></li>
+            <li><a href="Proiecte.html" data-i18n="nav_projects">Proiecte</a></li>
+            <li><a href="Contact.html" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="I18N.set('en')">EN</button>
+            <button class="lang-btn" data-lang="ru" onclick="I18N.set('ru')">RU</button>
+            <button class="lang-btn" data-lang="ro" onclick="I18N.set('ro')">RO</button>
+        </div>
+        <button class="nav-toggle" onclick="toggleNav()"><i class="bi bi-list"></i></button>
+    </nav>
+
+    <section class="about-top">
+        <div class="hero-dots"></div>
+        <div class="container position-relative">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-4 text-center">
+                    <div class="profile-card mx-auto" style="max-width:270px;">
+                        <div class="profile-avatar"><img src="../Pictures/Avatar.jpg" alt=""></div>
+                        <h3 class="pc-name">Esanu Cristian</h3>
+                        <div class="pc-role" data-i18n="hero_role">// Developer &amp; Designer</div>
+                        <div class="pc-loc"><i class="bi bi-geo-alt"></i> <span data-i18n="hero_location">Cahul, Moldova</span></div>
+                        <div class="profile-stats">
+                            <div class="stat-box"><strong>14</strong><span data-i18n="about_stat_proj">Proiecte</span></div>
+                            <div class="stat-box"><strong>1+</strong><span data-i18n="about_stat_exp">An</span></div>
+                            <div class="stat-box"><strong>6+</strong><span data-i18n="about_stat_lang">Limbaje</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="s-label" style="color:var(--clr-green);" data-i18n="about_label">Despre mine</div>
+                    <h1 style="color:var(--clr-light);font-size:clamp(2rem,4vw,3rem);"><span data-i18n="about_title">Pasionat de</span> <span style="color:var(--clr-blue);" data-i18n="about_title_hl">tehnologie</span></h1>
+                    <p style="color:rgba(246,248,255,0.62);font-size:1.02rem;margin:1.2rem 0 2rem;max-width:520px;" data-i18n="about_desc">Sunt Esanu Cristian, developer și designer din Cahul. Îmi place să construiesc lucruri - de la site-uri web elegante la aplicații desktop funcționale. Cred că codul bun poate schimba lucruri.</p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="Proiecte.html" class="btn-green"><i class="bi bi-grid"></i><span data-i18n="about_btn_proj">Proiectele mele</span></a>
+                        <button class="btn-ghost"><i class="bi bi-download"></i><span data-i18n="about_btn_cv">Descarcă CV</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-5">
+                    <div class="s-label" data-i18n="edu_label">Parcurs educațional</div>
+                    <h2 class="s-title" data-i18n="edu_title">Studii</h2>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="t-year" data-i18n="edu1_years">2024 - 2028</div>
+                            <h4 data-i18n="edu1_name">Colegiul Iulia Hasdeu</h4>
+                            <p data-i18n="edu1_desc">Specializare informatică și tehnologii informaționale. Proiecte practice în C#, Python și web development.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="t-year" data-i18n="edu2_years">2015 - 2024</div>
+                            <h4 data-i18n="edu2_name">Liceul Teoretic Mihai Eminescu</h4>
+                            <p data-i18n="edu2_desc">Studiile primare, classele 1-9. Prime contacte cu programarea, matematica avansată și concursurile de informatică.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="s-label" data-i18n="stack_label">Stack tehnic</div>
+                    <h2 class="s-title" data-i18n="stack_title">Limbaje & Unelte</h2>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.5rem;">
+                        <span class="tech-badge tech-blue">HTML5</span>
+                        <span class="tech-badge tech-blue">CSS3</span>
+                        <span class="tech-badge tech-blue">JavaScript</span>
+                        <span class="tech-badge tech-green">C#</span>
+                        <span class="tech-badge tech-green">C++</span>
+                        <span class="tech-badge tech-green">Python</span>
+                        <span class="tech-badge tech-gray">Figma</span>
+                        <span class="tech-badge tech-gray">Git & GitHub</span>
+                        <span class="tech-badge tech-gray">VS Code</span>
+                        <span class="tech-badge tech-gray">JetBrains Rider</span>
+                        <span class="tech-badge tech-gray">Unity</span>
+                        <span class="tech-badge tech-gray">SQLite</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="background:var(--clr-bg-alt);">
+        <div class="container">
+            <div class="s-label" data-i18n="faq_label">FAQ</div>
+            <h2 class="s-title mb-4"><span data-i18n="faq_title">Întrebări</span> <span data-i18n="faq_title_hl">frecvente</span></h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion dacc" id="faq">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f1" data-i18n="faq1_q">Cu ce lucrezi cel mai mult?</button></h2>
+                            <div id="f1" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body" data-i18n="faq1_a" data-i18n-html>Cel mai mult lucrez cu <strong>HTML/CSS/JS</strong> pentru web și <strong>C#</strong> pentru aplicații desktop. Python îl folosesc pentru scripturi și automatizări.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2" data-i18n="faq2_q">Ești disponibil pentru colaborări?</button></h2>
+                            <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body" data-i18n="faq2_a">Da! Sunt deschis la proiecte colaborative, fie că e vorba de echipe școlare, proiecte personale sau mici contracte freelance.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3" data-i18n="faq3_q">Care este cel mai complex proiect realizat?</button></h2>
+                            <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body" data-i18n="faq3_a">O aplicație de gestionare inventar în C# cu WinForms, bază de date SQLite, interfață UI completă și export PDF.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4" data-i18n="faq4_q">Ce vrei să înveți în continuare?</button></h2>
+                            <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq">
+                                <div class="accordion-body" data-i18n="faq4_a" data-i18n-html>Vreau să aprofundez <strong>TypeScript</strong>, să explorez <strong>Unity (C#)</strong> pentru game dev și să mă extind în <strong>Machine Learning cu Python</strong>.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="container text-center">
+            <div class="f-logo mb-1"><span class="fb">[</span><span class="fg">N1ce</span><span class="fb">]</span>Portofolio</div>
+            <p style="color:rgba(246,248,255,0.38);font-size:0.84rem;margin-bottom:0;">Esanu Cristian - Developer &amp; Designer · Cahul, Moldova</p>
+            <div class="f-links">
+                <a href="../index.html" data-i18n="nav_home">Acasă</a>
+                <a href="Despre.html" data-i18n="nav_about">Despre</a>
+                <a href="Proiecte.html" data-i18n="nav_projects">Proiecte</a>
+                <a href="Contact.html" data-i18n="nav_contact">Contact</a>
+            </div>
+            <p style="color:rgba(246,248,255,0.2);font-size:0.73rem;" data-i18n="footer_copy">© 2024 Esanu Cristian · Etapa I: CSS propriu</p>
+        </div>
+    </footer>
+
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="bi bi-arrow-up"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../Language/i18n.js"></script>
+    <script>
+        function toggleNav() {
+            document.getElementById('navLinks').classList.toggle('open');
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+        });
+        I18N.init();
+    </script>
+</body>
+
+</html>

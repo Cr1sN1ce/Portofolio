@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proiect — N1cePortofolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* ── Pagina de detalii proiect ── */
+        
+        .proj-detail-hero {
+            background: var(--grad-hero);
+            padding: 8rem 0 3.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .proj-detail-hero .hero-dots {
+            position: absolute;
+            inset: 0;
+        }
+        
+        .proj-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--ff-mono);
+            font-size: 0.82rem;
+            color: rgba(246, 248, 255, 0.55);
+            transition: var(--transition);
+            margin-bottom: 1.75rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+        
+        .proj-back-btn:hover {
+            color: var(--clr-green);
+        }
+        
+        .proj-hero-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--clr-light);
+            margin-bottom: 0.6rem;
+        }
+        
+        .proj-hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-top: 1.25rem;
+        }
+        
+        .proj-status-badge {
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-family: var(--ff-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(158, 178, 93, 0.15);
+            border: 1px solid rgba(158, 178, 93, 0.35);
+            color: var(--clr-green);
+        }
+        
+        .proj-year-badge {
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-family: var(--ff-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(16, 152, 247, 0.12);
+            border: 1px solid rgba(16, 152, 247, 0.25);
+            color: var(--clr-blue);
+        }
+        /* ── TEMPLATE 1: App ── */
+        
+        .proj-body-section {
+            padding: 5rem 0;
+            background: var(--clr-bg);
+        }
+        
+        .proj-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 4rem;
+            align-items: start;
+        }
+        /* Galerie / slider */
+        
+        .proj-gallery {
+            position: relative;
+            background: var(--clr-dark);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(246, 248, 255, 0.08);
+            box-shadow: 0 20px 60px rgba(39, 45, 45, 0.25);
+            aspect-ratio: 16/10;
+            min-height: 320px;
+        }
+        
+        .gallery-slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        
+        .gallery-slide.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .gallery-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* Placeholder when no screenshots */
+        
+        .gallery-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: rgba(246, 248, 255, 0.2);
+            font-size: 5rem;
+            gap: 1rem;
+        }
+        
+        .gallery-placeholder span {
+            font-family: var(--ff-mono);
+            font-size: 0.82rem;
+            color: rgba(246, 248, 255, 0.25);
+        }
+        /* Navigation arrows */
+        
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(39, 45, 45, 0.7);
+            border: 1px solid rgba(246, 248, 255, 0.12);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--clr-light);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+            font-size: 1rem;
+        }
+        
+        .gallery-nav:hover {
+            background: var(--clr-blue);
+            border-color: var(--clr-blue);
+        }
+        
+        .gallery-nav.prev {
+            left: 0.75rem;
+        }
+        
+        .gallery-nav.next {
+            right: 0.75rem;
+        }
+        /* Dots */
+        
+        .gallery-dots {
+            position: absolute;
+            bottom: 0.85rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.4rem;
+            z-index: 10;
+        }
+        
+        .gdot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(246, 248, 255, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .gdot.active {
+            background: var(--clr-blue);
+            transform: scale(1.3);
+        }
+        /* Counter */
+        
+        .gallery-counter {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.85rem;
+            background: rgba(39, 45, 45, 0.7);
+            border: 1px solid rgba(246, 248, 255, 0.1);
+            border-radius: 999px;
+            padding: 0.2rem 0.7rem;
+            font-family: var(--ff-mono);
+            font-size: 0.75rem;
+            color: rgba(246, 248, 255, 0.6);
+            z-index: 10;
+        }
+        /* Sidebar info */
+        
+        .proj-info-panel {
+            position: sticky;
+            top: 90px;
+        }
+        
+        .proj-info-panel h2 {
+            font-size: 1.6rem;
+            margin-bottom: 1.25rem;
+        }
+        
+        .proj-description {
+            color: var(--clr-muted);
+            line-height: 1.85;
+            margin-bottom: 2rem;
+            font-size: 0.97rem;
+        }
+        
+        .proj-info-label {
+            font-family: var(--ff-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--clr-blue);
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+        }
+        
+        .proj-langs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .lang-chip {
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-family: var(--ff-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(16, 152, 247, 0.08);
+            border: 1.5px solid rgba(16, 152, 247, 0.22);
+            color: var(--clr-blue);
+        }
+        
+        .proj-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.9rem 1.5rem;
+            background: var(--grad-green);
+            color: #fff;
+            font-family: var(--ff-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-green);
+            text-decoration: none;
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 40px rgba(158, 178, 93, 0.45);
+            color: #fff;
+        }
+        
+        .btn-github-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.85rem 1.5rem;
+            background: transparent;
+            color: var(--clr-text);
+            font-family: var(--ff-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        .btn-github-link:hover {
+            border-color: var(--clr-blue);
+            color: var(--clr-blue);
+            transform: translateY(-2px);
+        }
+        
+        .btn-figma-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 0.9rem 1.5rem;
+            background: linear-gradient(135deg, #a259ff, #7c3ccc);
+            color: #fff;
+            font-family: var(--ff-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 8px 28px rgba(162, 89, 255, 0.3);
+        }
+        
+        .btn-figma-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 40px rgba(162, 89, 255, 0.45);
+            color: #fff;
+        }
+        /* divider */
+        
+        .proj-divider {
+            border: none;
+            border-top: 1px solid var(--clr-border);
+            margin: 2rem 0;
+        }
+        /* ── 404 / not found ── */
+        
+        .proj-not-found {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .proj-not-found .code {
+            font-family: var(--ff-mono);
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--clr-blue);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        /* ── Responsive ── */
+        
+        @media (max-width: 900px) {
+            .proj-layout {
+                grid-template-columns: 1fr;
+            }
+            .proj-info-panel {
+                position: static;
+            }
+        }
+    </style>
+    <style>
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-left: 1rem
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--clr-border, rgba(255, 255, 255, .15));
+            color: rgba(246, 248, 255, .55);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: .75rem;
+            font-family: var(--ff-mono, monospace);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em
+        }
+        
+        .lang-btn:hover {
+            border-color: var(--clr-blue, #1098f7);
+            color: var(--clr-blue, #1098f7)
+        }
+        
+        .lang-btn.active {
+            border-color: var(--clr-green, #00e5a0);
+            color: var(--clr-green, #00e5a0);
+            background: rgba(0, 229, 160, .07)
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="site-nav" id="mainNav">
+        <a href="../index.html" class="logo"><span class="lb">[</span><span class="lg">N1ce</span><span class="lb">]</span>Portofolio</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html" data-i18n="nav_home">Acasă</a></li>
+            <li><a href="../Pages/Despre.html" data-i18n="nav_about">Despre</a></li>
+            <li><a href="../Pages/Proiecte.html" class="active" data-i18n="nav_projects">Proiecte</a></li>
+            <li><a href="../Pages/Contact.html" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="I18N.set('en')">EN</button>
+            <button class="lang-btn" data-lang="ru" onclick="I18N.set('ru')">RU</button>
+            <button class="lang-btn" data-lang="ro" onclick="I18N.set('ro')">RO</button>
+        </div>
+        <button class="nav-toggle" onclick="toggleNav()"><i class="bi bi-list"></i></button>
+    </nav>
+
+    <!-- Conținut dinamic -->
+    <div id="page-content"></div>
+
+    <footer class="site-footer">
+        <div class="container text-center">
+            <div class="f-logo mb-1"><span class="fb">[</span><span class="fg">N1ce</span><span class="fb">]</span>Portofolio</div>
+            <p style="color:rgba(246,248,255,0.38);font-size:0.84rem;margin-bottom:0;">Esanu Cristian — Developer &amp; Designer · Cahul, Moldova</p>
+            <div class="f-links">
+                <a href="../index.html" data-i18n="nav_home">Acasă</a>
+                <a href="../Pages/Despre.html" data-i18n="nav_about">Despre</a>
+                <a href="../Pages/Proiecte.html" data-i18n="nav_projects">Proiecte</a>
+                <a href="../Pages/Contact.html" data-i18n="nav_contact">Contact</a>
+            </div>
+            <p style="color:rgba(246,248,255,0.2);font-size:0.73rem;">© 2024 Esanu Cristian · Etapa I: CSS propriu</p>
+        </div>
+    </footer>
+
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Sus"><i class="bi bi-arrow-up"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../Language/i18n.js"></script>
+    <script src="../Language/projects.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const projId = params.get('id');
+        const project = PROJECTS.find(p => p.id === projId);
+
+        I18N.init();
+
+        function toggleNav() {
+            document.getElementById('navLinks').classList.toggle('open');
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+        });
+
+        let currentSlide = 0;
+
+        function initGallery(screenshots, emoji) {
+            const cnt = document.getElementById('gallery-container');
+            const dots = document.getElementById('gallery-dots');
+            const count = document.getElementById('gallery-counter');
+
+            if (!screenshots || screenshots.length === 0) {
+                cnt.innerHTML = `<div class="gallery-placeholder">${emoji}<span>${I18N.get('ac_no_screen')}</span></div>`;
+                if (count) count.style.display = 'none';
+                return;
+            }
+
+            screenshots.forEach((src, i) => {
+                const slide = document.createElement('div');
+                slide.className = 'gallery-slide' + (i === 0 ? ' active' : '');
+                slide.innerHTML = `<img src="${src}" alt="Screenshot ${i+1}" loading="lazy">`;
+                cnt.appendChild(slide);
+            });
+
+            screenshots.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = 'gdot' + (i === 0 ? ' active' : '');
+                d.onclick = () => goTo(i);
+                dots.appendChild(d);
+            });
+
+            if (count) count.textContent = `1 / ${screenshots.length}`;
+            if (screenshots.length <= 1) {
+                document.querySelectorAll('.gallery-nav').forEach(n => n.style.display = 'none');
+                dots.style.display = 'none';
+            }
+        }
+
+        function goTo(n) {
+            const slides = document.querySelectorAll('.gallery-slide');
+            const dotEls = document.querySelectorAll('.gdot');
+            const count = document.getElementById('gallery-counter');
+            if (!slides.length) return;
+            slides[currentSlide].classList.remove('active');
+            if (dotEls[currentSlide]) dotEls[currentSlide].classList.remove('active');
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            if (dotEls[currentSlide]) dotEls[currentSlide].classList.add('active');
+            if (count) count.textContent = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        let touchStartX = 0;
+
+        function handleTouchStart(e) {
+            touchStartX = e.touches[0].clientX;
+        }
+
+        function handleTouchEnd(e) {
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 40) goTo(currentSlide + (diff > 0 ? 1 : -1));
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft') goTo(currentSlide - 1);
+            if (e.key === 'ArrowRight') goTo(currentSlide + 1);
+        });
+
+        function renderAppTemplate(p) {
+            document.title = `${p.title} — N1cePortofolio`;
+
+            const catLabel = {
+                web: I18N.get('ac_cat_web'),
+                desktop: I18N.get('ac_cat_desktop'),
+                design: I18N.get('ac_cat_design')
+            }[p.category] || p.category;
+
+            let actionBtns = '';
+            if (p.downloadUrl) {
+                actionBtns += `<a href="${p.downloadUrl}" class="btn-download" target="_blank"><i class="bi bi-download"></i>${I18N.get('ac_btn_download')}</a>`;
+            }
+            if (p.demoUrl) {
+                actionBtns += `<a href="${p.demoUrl}" class="btn-download" target="_blank"><i class="bi bi-box-arrow-up-right"></i>${I18N.get('ac_btn_demo')}</a>`;
+            }
+            if (p.githubUrl) {
+                actionBtns += `<a href="${p.githubUrl}" class="btn-github-link" target="_blank"><i class="bi bi-github"></i>${I18N.get('ac_btn_github')}</a>`;
+            }
+            if (!actionBtns) {
+                actionBtns = `<div style="font-family:var(--ff-mono);font-size:0.8rem;color:var(--clr-muted);padding:0.75rem;background:var(--clr-bg-alt);border-radius:var(--radius);text-align:center;"><i class="bi bi-lock" style="margin-right:0.4rem;"></i>${I18N.get('ac_private')}</div>`;
+            }
+
+            let langsHtml = '';
+            if (p.languages && p.languages.length) {
+                langsHtml = `
+                <div class="proj-info-label" data-i18n="ac_tech_label">Tehnologii folosite</div>
+                <div class="proj-langs">${p.languages.map(l => `<span class="lang-chip">${l}</span>`).join('')}</div>
+                <hr class="proj-divider">
+            `;
+        }
+
+        return `
+            <!-- Hero -->
+            <div class="proj-detail-hero">
+                <div class="hero-dots"></div>
+                <div class="container position-relative">
+                    <button class="proj-back-btn" onclick="history.back()">
+                        <i class="bi bi-arrow-left"></i> <span data-i18n="ac_back">Înapoi la proiecte</span>
+                    </button>
+                    <div style="font-family:var(--ff-mono);font-size:0.78rem;color:rgba(246,248,255,0.35);margin-bottom:0.5rem;">${catLabel}</div>
+                    <h1 class="proj-hero-title">${p.emoji} ${p.title}</h1>
+                    <div class="proj-hero-meta">
+                        <span class="proj-status-badge">${p.status}</span>
+                        <span class="proj-year-badge">${p.year}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body: galerie stânga + info dreapta -->
+            <div class="proj-body-section">
+                <div class="container">
+                    <div class="proj-layout">
+
+                        <!-- Galerie -->
+                        <div>
+                            <div class="proj-gallery"
+                                 ontouchstart="handleTouchStart(event)"
+                                 ontouchend="handleTouchEnd(event)">
+                                <div id="gallery-container"></div>
+                                <button class="gallery-nav prev" onclick="goTo(currentSlide-1)"><i class="bi bi-chevron-left"></i></button>
+                                <button class="gallery-nav next" onclick="goTo(currentSlide+1)"><i class="bi bi-chevron-right"></i></button>
+                                <div class="gallery-dots" id="gallery-dots"></div>
+                                <div class="gallery-counter" id="gallery-counter"></div>
+                            </div>
+                            <p style="font-family:var(--ff-mono);font-size:0.75rem;color:var(--clr-muted);margin-top:0.75rem;text-align:center;">
+                                <i class="bi bi-hand-index" style="margin-right:0.3rem;"></i><span data-i18n="ac_swipe_hint">Swipe sau tastele ← → pentru navigare</span>
+                            </p>
+                        </div>
+
+                        <!-- Info panel -->
+                        <div class="proj-info-panel">
+                            <h2>${p.title}</h2>
+                            <p class="proj-description">${p.description}</p>
+                            <hr class="proj-divider">
+                            ${langsHtml}
+                            <div class="proj-info-label" data-i18n="ac_actions_label">Acțiuni</div>
+                            <div class="proj-actions">${actionBtns}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderDesignTemplate(p) {
+        document.title = `${p.title} — N1cePortofolio`;
+
+        let actionBtns = '';
+        if (p.figmaUrl) {
+            actionBtns += `<a href="${p.figmaUrl}" class="btn-figma-link" target="_blank"><i class="bi bi-box-arrow-up-right"></i>${I18N.get('ac_btn_figma')}</a>`;
+        } else {
+            actionBtns = `<div style="font-family:var(--ff-mono);font-size:0.8rem;color:var(--clr-muted);padding:0.75rem;background:var(--clr-bg-alt);border-radius:var(--radius);text-align:center;"><i class="bi bi-lock" style="margin-right:0.4rem;"></i>${I18N.get('ac_figma_unavail')}</div>`;
+        }
+
+        return `
+            <!-- Hero -->
+            <div class="proj-detail-hero">
+                <div class="hero-dots"></div>
+                <div class="container position-relative">
+                    <button class="proj-back-btn" onclick="history.back()">
+                        <i class="bi bi-arrow-left"></i> <span data-i18n="ac_back">Înapoi la proiecte</span>
+                    </button>
+                    <div style="font-family:var(--ff-mono);font-size:0.78rem;color:rgba(246,248,255,0.35);margin-bottom:0.5rem;">🎨 Design</div>
+                    <h1 class="proj-hero-title">${p.emoji} ${p.title}</h1>
+                    <div class="proj-hero-meta">
+                        <span class="proj-status-badge">${p.status}</span>
+                        <span class="proj-year-badge">${p.year}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body: galerie stânga + info dreapta -->
+            <div class="proj-body-section">
+                <div class="container">
+                    <div class="proj-layout">
+
+                        <!-- Galerie -->
+                        <div>
+                            <div class="proj-gallery"
+                                 ontouchstart="handleTouchStart(event)"
+                                 ontouchend="handleTouchEnd(event)">
+                                <div id="gallery-container"></div>
+                                <button class="gallery-nav prev" onclick="goTo(currentSlide-1)"><i class="bi bi-chevron-left"></i></button>
+                                <button class="gallery-nav next" onclick="goTo(currentSlide+1)"><i class="bi bi-chevron-right"></i></button>
+                                <div class="gallery-dots" id="gallery-dots"></div>
+                                <div class="gallery-counter" id="gallery-counter"></div>
+                            </div>
+                            <p style="font-family:var(--ff-mono);font-size:0.75rem;color:var(--clr-muted);margin-top:0.75rem;text-align:center;">
+                                <i class="bi bi-hand-index" style="margin-right:0.3rem;"></i><span data-i18n="ac_swipe_hint">Swipe sau tastele ← → pentru navigare</span>
+                            </p>
+                        </div>
+
+                        <!-- Info panel -->
+                        <div class="proj-info-panel">
+                            <h2>${p.title}</h2>
+                            <p class="proj-description">${p.description}</p>
+                            <hr class="proj-divider">
+                            <div class="proj-info-label" data-i18n="ac_actions_label">Acțiuni</div>
+                            <div class="proj-actions">${actionBtns}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderNotFound() {
+        return `
+            <div style="padding-top:80px;">
+                <div class="proj-not-found">
+                    <div class="code">404</div>
+                    <h2 style="margin-bottom:0.75rem;" data-i18n="ac_404_title">Proiect negăsit</h2>
+                    <p style="margin-bottom:2rem;">ID-ul <code style="background:var(--clr-bg-alt);padding:0.2rem 0.5rem;border-radius:6px;font-family:var(--ff-mono);">${projId || 'necunoscut'}</code> nu există în baza de date.</p>
+                    <a href="Proiecte.html" class="btn-green" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.85rem 2rem;background:var(--grad-green);color:#fff;font-family:var(--ff-display);font-weight:700;border-radius:999px;text-decoration:none;box-shadow:var(--shadow-green);">
+                        <i class="bi bi-arrow-left"></i> <span data-i18n="ac_404_back">Înapoi la proiecte</span>
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    const content = document.getElementById('page-content');
+
+    if (!project) {
+        content.innerHTML = renderNotFound();
+    } else if (project.category === 'design') {
+        content.innerHTML = renderDesignTemplate(project);
+        initGallery(project.screenshots, project.emoji);
+    } else {
+        /* desktop sau web */
+        content.innerHTML = renderAppTemplate(project);
+        initGallery(project.screenshots, project.emoji);
+    }
+    </script>
+</body>
+
+</html>

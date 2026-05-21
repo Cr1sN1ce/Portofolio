@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>N1cePortofolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-left: 1rem
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--clr-border, rgba(255, 255, 255, .15));
+            color: rgba(246, 248, 255, .55);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: .75rem;
+            font-family: var(--ff-mono, monospace);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em
+        }
+        
+        .lang-btn:hover {
+            border-color: var(--clr-blue, #1098f7);
+            color: var(--clr-blue, #1098f7)
+        }
+        
+        .lang-btn.active {
+            border-color: var(--clr-green, #00e5a0);
+            color: var(--clr-green, #00e5a0);
+            background: rgba(0, 229, 160, .07)
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav" id="mainNav">
+        <a href="index.html" class="logo"><span class="lb">[</span><span class="lg">N1ce</span><span class="lb">]</span>Portofolio</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html" class="active" data-i18n="nav_home">Acasă</a></li>
+            <li><a href="Pages/Despre.html" data-i18n="nav_about">Despre</a></li>
+            <li><a href="Pages/Proiecte.html" data-i18n="nav_projects">Proiecte</a></li>
+            <li><a href="Pages/Contact.html" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="I18N.set('en')">EN</button>
+            <button class="lang-btn" data-lang="ru" onclick="I18N.set('ru')">RU</button>
+            <button class="lang-btn" data-lang="ro" onclick="I18N.set('ro')">RO</button>
+        </div>
+        <button class="nav-toggle" onclick="toggleNav()"><i class="bi bi-list"></i></button>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-dots"></div>
+        <div class="hero-blob1"></div>
+        <div class="hero-blob2"></div>
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-text">
+                    <div class="hero-tag"><span class="tag-dot"></span><span data-i18n="hero_tag">Disponibil pentru proiecte</span></div>
+                    <h1><span data-i18n="hero_greeting">Salut, eu sunt</span><br><span class="name-hl">Esanu Cristian</span></h1>
+                    <div class="hero-role" data-i18n="hero_role">// Developer &amp; Designer</div>
+                    <p class="lead" data-i18n="hero_desc">Creez interfețe web elegante și aplicații desktop funcționale. Pasionat de cod curat și soluții creative pentru probleme reale.</p>
+                    <div class="hero-btns">
+                        <a href="Pages/Proiecte.html" class="btn-green"><i class="bi bi-grid-3x3-gap-fill"></i><span data-i18n="hero_btn_proj">Proiectele mele</span></a>
+                        <a href="Pages/Contact.html" class="btn-ghost"><i class="bi bi-envelope"></i><span data-i18n="hero_btn_contact">Contactează-mă</span></a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="profile-card">
+                        <div class="profile-avatar"><img src="Pictures/Avatar.jpg" alt=""></div>
+                        <h3 class="pc-name">Esanu Cristian</h3>
+                        <div class="pc-role" data-i18n="hero_role">// Developer &amp; Designer</div>
+                        <div class="pc-loc"><i class="bi bi-geo-alt"></i> <span data-i18n="hero_location">Cahul, Moldova</span></div>
+                        <div class="profile-stats">
+                            <div class="stat-box"><strong>14</strong><span data-i18n="hero_stat_proj">Proiecte</span></div>
+                            <div class="stat-box"><strong>1+</strong><span data-i18n="hero_stat_exp">An exp.</span></div>
+                            <div class="stat-box"><strong>6+</strong><span data-i18n="hero_stat_skills">Skill-uri</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="s-label" data-i18n="skills_label">Competențe tehnice</div>
+            <h2 class="s-title"><span data-i18n="skills_title">Ce știu să</span> <span data-i18n="skills_title_hl">fac</span></h2>
+            <p data-i18n="skills_desc">De la web la programare generală și design vizual - un set variat de tehnologii.</p>
+            <div class="skills-grid">
+                <div class="skill-card">
+                    <div class="skill-icon">🌐</div>
+                    <h4>HTML &amp; CSS</h4>
+                    <p data-i18n="skill_html_desc">Semantic, Flexbox, Grid, animații, responsive</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:93%"></div>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">⚡</div>
+                    <h4>JavaScript</h4>
+                    <p data-i18n="skill_js_desc">ES6+, DOM, fetch API, logică front-end</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:75%"></div>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🔷</div>
+                    <h4>C#</h4>
+                    <p data-i18n="skill_cs_desc">Aplicații desktop .NET, WinForms, POO</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:72%"></div>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">⚙️</div>
+                    <h4>C++</h4>
+                    <p data-i18n="skill_cpp_desc">Algoritmi, structuri de date, performanță</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:65%"></div>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🐍</div>
+                    <h4>Python</h4>
+                    <p data-i18n="skill_py_desc">Scripturi, automatizări, prelucrare date</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:70%"></div>
+                    </div>
+                </div>
+                <div class="skill-card">
+                    <div class="skill-icon">🎨</div>
+                    <h4>Figma &amp; Design</h4>
+                    <p data-i18n="skill_fig_desc">Wireframe, prototipare UI/UX, design sistem</p>
+                    <div class="skill-bar">
+                        <div class="skill-fill" style="width:80%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="social-section">
+        <div class="container">
+            <div class="s-label" style="color:var(--clr-green);" data-i18n="social_label">Rețele sociale</div>
+            <h2 class="s-title" style="color:var(--clr-light);"><span data-i18n="social_title">Găsește-mă</span> <span style="color:var(--clr-blue);" data-i18n="social_title_hl">online</span></h2>
+            <p style="color:rgba(246,248,255,0.45);" data-i18n="social_desc">Sunt activ pe mai multe platforme. Urmărește-mă sau trimite-mi un mesaj direct.</p>
+            <div class="social-grid">
+                <a href="https://www.instagram.com/cr1sn1ce/" class="social-card"><i class="bi bi-instagram" style="color:#e1306c;"></i><span>Instagram</span></a>
+                <a href="https://t.me/N1ceChan" class="social-card"><i class="bi bi-telegram" style="color:#2ca5e0;"></i><span>Telegram</span></a>
+                <a href="#" class="social-card"><i class="bi bi-discord" style="color:#5865f2;"></i><span>Discord</span></a>
+                <a href="https://github.com/Cr1sN1ce" class="social-card"><i class="bi bi-github" style="color:rgba(246,248,255,0.85);"></i><span>GitHub</span></a>
+                <a href="https://www.twitch.tv/cr1sn1ce" class="social-card"><i class="bi bi-twitch" style="color:#9146ff;"></i><span>Twitch</span></a>
+                <a href="https://www.tiktok.com/@twcr1sn1ce?_r=1&_t=ZS-95ugf89hMTh" class="social-card"><i class="bi bi-tiktok" style="color:#ff0050;"></i><span>TikTok</span></a>
+            </div>
+        </div>
+    </section>
+
+    <section style="background:var(--clr-bg-alt);">
+        <div class="container">
+            <div class="s-label" data-i18n="srv_label">Servicii</div>
+            <h2 class="s-title"><span data-i18n="srv_title">Ce</span> <span data-i18n="srv_title_hl">ofer</span></h2>
+            <div class="row g-4 mt-2">
+                <div class="col-md-4">
+                    <div class="card h-100" style="border:1.5px solid var(--clr-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);">
+                        <div class="card-body p-4">
+                            <div style="font-size:2.4rem;margin-bottom:1rem;">🌐</div>
+                            <h5 class="card-title" style="font-family:var(--ff-display);font-weight:800;">Web Development</h5>
+                            <p class="card-text" data-i18n="srv_web_desc">Site-uri statice, landing pages, portofolii și aplicații web responsive cu HTML/CSS/JS.</p><button class="btn-blue mt-3" data-bs-toggle="modal" data-bs-target="#m1" data-i18n="srv_btn">Detalii</button></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100" style="border:1.5px solid var(--clr-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);">
+                        <div class="card-body p-4">
+                            <div style="font-size:2.4rem;margin-bottom:1rem;">🖥️</div>
+                            <h5 class="card-title" style="font-family:var(--ff-display);font-weight:800;">Desktop Apps</h5>
+                            <p class="card-text" data-i18n="srv_desk_desc">Aplicații Windows cu C# (WinForms/.NET) si Linux pentru automatizare și gestionare date.</p><button class="btn-blue mt-3" data-bs-toggle="modal" data-bs-target="#m2" data-i18n="srv_btn">Detalii</button></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100" style="border:1.5px solid var(--clr-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);">
+                        <div class="card-body p-4">
+                            <div style="font-size:2.4rem;margin-bottom:1rem;">🎨</div>
+                            <h5 class="card-title" style="font-family:var(--ff-display);font-weight:800;">UI/UX Design</h5>
+                            <p class="card-text" data-i18n="srv_ui_desc">Mockup-uri, prototipuri interactive și design system-uri complete în Figma.</p><button class="btn-blue mt-3" data-bs-toggle="modal" data-bs-target="#m3" data-i18n="srv_btn">Detalii</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade" id="m1" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🌐 Web Development</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" style="color:var(--clr-muted);">
+                    <ul style="list-style:disc;padding-left:1.5rem;">
+                        <li data-i18n="modal_web_li1">HTML5 semantic + CSS3 avansat</li>
+                        <li data-i18n="modal_web_li2">JavaScript vanilla + Bootstrap 5</li>
+                        <li data-i18n="modal_web_li3">Design responsiv mobile-first</li>
+                        <li data-i18n="modal_web_li4">Optimizare SEO de bază</li>
+                    </ul>
+                </div>
+                <div class="modal-footer"><a href="Pages/Contact.html" class="btn-green" data-bs-dismiss="modal" data-i18n="srv_quote_btn">Solicită ofertă</a></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="m2" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🖥️ Desktop Apps</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" style="color:var(--clr-muted);">
+                    <ul style="list-style:disc;padding-left:1.5rem;">
+                        <li data-i18n="modal_desk_li1">C# cu WinForms sau WPF</li>
+                        <li data-i18n="modal_desk_li2">Conectare la baze de date (SQLite)</li>
+                        <li data-i18n="modal_desk_li3">Automatizare procese și rapoarte</li>
+                        <li data-i18n="modal_desk_li4">Aplicații de gestiune și inventar</li>
+                    </ul>
+                </div>
+                <div class="modal-footer"><a href="Pages/Contact.html" class="btn-green" data-bs-dismiss="modal" data-i18n="srv_quote_btn">Solicită ofertă</a></div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="m3" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🎨 UI/UX Design</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body" style="color:var(--clr-muted);">
+                    <ul style="list-style:disc;padding-left:1.5rem;">
+                        <li data-i18n="modal_ui_li1">Wireframe și prototip în Figma</li>
+                        <li data-i18n="modal_ui_li2">Design system cu componente</li>
+                        <li data-i18n="modal_ui_li3">Paletă, tipografie, iconografie</li>
+                        <li data-i18n="modal_ui_li4">Handoff specificații CSS pentru dev</li>
+                    </ul>
+                </div>
+                <div class="modal-footer"><a href="Pages/Contact.html" class="btn-green" data-bs-dismiss="modal" data-i18n="srv_quote_btn">Solicită ofertă</a></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container text-center">
+            <div class="f-logo mb-1"><span class="fb">[</span><span class="fg">N1ce</span><span class="fb">]</span>Portofolio</div>
+            <p style="color:rgba(246,248,255,0.38);font-size:0.84rem;margin-bottom:0;">Esanu Cristian - Developer &amp; Designer · Cahul, Moldova</p>
+            <div class="f-links">
+                <a href="index.html" data-i18n="nav_home">Acasă</a>
+                <a href="Pages/Despre.html" data-i18n="nav_about">Despre</a>
+                <a href="Pages/Proiecte.html" data-i18n="nav_projects">Proiecte</a>
+                <a href="Pages/Contact.html" data-i18n="nav_contact">Contact</a>
+            </div>
+            <p style="color:rgba(246,248,255,0.2);font-size:0.73rem;" data-i18n="footer_copy">© 2024 Esanu Cristian · Etapa I: CSS propriu</p>
+        </div>
+    </footer>
+
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="bi bi-arrow-up"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="Language/i18n.js"></script>
+    <script>
+        function toggleNav() {
+            document.getElementById('navLinks').classList.toggle('open');
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+        });
+        I18N.init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact - N1cePortofolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            margin-left: 1rem
+        }
+        
+        .lang-btn {
+            background: transparent;
+            border: 1.5px solid var(--clr-border, rgba(255, 255, 255, .15));
+            color: rgba(246, 248, 255, .55);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: .75rem;
+            font-family: var(--ff-mono, monospace);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            letter-spacing: .04em
+        }
+        
+        .lang-btn:hover {
+            border-color: var(--clr-blue, #1098f7);
+            color: var(--clr-blue, #1098f7)
+        }
+        
+        .lang-btn.active {
+            border-color: var(--clr-green, #00e5a0);
+            color: var(--clr-green, #00e5a0);
+            background: rgba(0, 229, 160, .07)
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="site-nav" id="mainNav">
+        <a href="../index.html" class="logo"><span class="lb">[</span><span class="lg">N1ce</span><span class="lb">]</span>Portofolio</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../index.html" data-i18n="nav_home">Acasă</a></li>
+            <li><a href="Despre.html" data-i18n="nav_about">Despre</a></li>
+            <li><a href="Proiecte.html" data-i18n="nav_projects">Proiecte</a></li>
+            <li><a href="Contact.html" class="active" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+        <div class="lang-switcher">
+            <button class="lang-btn" data-lang="en" onclick="I18N.set('en')">EN</button>
+            <button class="lang-btn" data-lang="ru" onclick="I18N.set('ru')">RU</button>
+            <button class="lang-btn" data-lang="ro" onclick="I18N.set('ro')">RO</button>
+        </div>
+        <button class="nav-toggle" onclick="toggleNav()"><i class="bi bi-list"></i></button>
+    </nav>
+
+    <section style="padding-top:110px;">
+        <div class="container">
+            <div class="s-label" data-i18n="contact_label">Contact</div>
+            <h1 class="s-title"><span data-i18n="contact_title">Hai să</span> <span data-i18n="contact_title_hl">colaborăm</span></h1>
+            <p style="margin-bottom:3rem;max-width:480px;" data-i18n="contact_desc">Ai o idee sau un proiect? Scrie-mi și îți răspund în cel mai scurt timp.</p>
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <div class="contact-list">
+                        <div class="contact-item">
+                            <div class="contact-icon blue"><i class="bi bi-envelope-fill"></i></div>
+                            <div>
+                                <div class="contact-label">Email</div>
+                                <div class="contact-value">esanu.cristian@elev.cihcahul.md</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon green"><i class="bi bi-telephone-fill"></i></div>
+                            <div>
+                                <div class="contact-label" data-i18n="contact_phone">Telefon / Viber</div>
+                                <div class="contact-value">+373 76 822 760</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon gray"><i class="bi bi-geo-alt-fill"></i></div>
+                            <div>
+                                <div class="contact-label" data-i18n="contact_location">Locație</div>
+                                <div class="contact-value" data-i18n="contact_location_val">Cahul, Moldova</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-title">Social media</div>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/cr1sn1ce/" class="social-link"><i class="bi bi-instagram"></i> Instagram</a>
+                        <a href="https://t.me/N1ceChan" class="social-link"><i class="bi bi-telegram"></i> Telegram</a>
+                        <a href="https://github.com/Cr1sN1ce" class="social-link"><i class="bi bi-github"></i> GitHub</a>
+                        <a href="#" class="social-link"><i class="bi bi-discord"></i> Discord</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="form-wrap">
+                        <h3 style="font-size:1.2rem;margin-bottom:1.6rem;font-family:var(--ff-display);" data-i18n="form1_title">Mesaj rapid</h3>
+                        <div class="fg-group"><label for="cn" data-i18n="form1_name">Nume complet</label><input type="text" id="cn" data-i18n-ph="form1_name_ph" placeholder="Ion Popescu" /></div>
+                        <div class="fg-group"><label for="ce" data-i18n="form1_email">Email</label><input type="email" id="ce" data-i18n-ph="form1_email_ph" placeholder="ion@email.com" /></div>
+                        <div class="fg-group"><label for="cm" data-i18n="form1_msg">Mesaj</label><textarea id="cm" data-i18n-ph="form1_msg_ph" placeholder="Descrie ideea ta..."></textarea></div>
+                        <button class="btn-green" style="width:100%;justify-content:center;" onclick="submitForm()"><i class="bi bi-send-fill"></i><span data-i18n="form1_btn">Trimite mesajul</span></button>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="form-wrap" style="border-color:rgba(16,152,247,0.22);">
+                        <h3 style="font-size:1.2rem;margin-bottom:1.6rem;font-family:var(--ff-display);" data-i18n="form2_title">Ofertă proiect</h3>
+                        <div class="mb-3"><label class="form-label" data-i18n="form2_type">Tip proiect</label>
+                            <select class="form-select" id="sel-type">
+                                <option value="" data-i18n="form2_type_ph">Selectează...</option>
+                                <option>Site web</option><option>Aplicație desktop C#</option><option>Script Python</option><option>Design UI/UX</option><option>Altele</option>
+                            </select>
+                        </div>
+                        <div class="mb-3"><label class="form-label" data-i18n="form2_budget">Buget estimat</label>
+                            <select class="form-select">
+                                <option value="" data-i18n="form2_budget_ph">Interval buget...</option>
+                                <option>Sub 100€</option><option>100€ – 300€</option><option>300€ – 700€</option><option>Peste 700€</option>
+                            </select>
+                        </div>
+                        <div class="mb-3"><label class="form-label" data-i18n="form2_contact">Nume &amp; Email</label>
+                            <input type="text" class="form-control mb-2" data-i18n-ph="form2_name_ph" placeholder="Numele tău" />
+                            <input type="email" class="form-control" data-i18n-ph="form2_email_ph" placeholder="email@exemplu.com" />
+                        </div>
+                        <div class="mb-3"><label class="form-label" data-i18n="form2_desc">Descriere</label><textarea class="form-control" rows="3" data-i18n-ph="form2_desc_ph" placeholder="Ce vrei să construim?"></textarea></div>
+                        <div class="mb-3 form-check"><input type="checkbox" class="form-check-input" id="gdpr" style="accent-color:var(--clr-blue);"><label class="form-check-label" for="gdpr" style="color:var(--clr-muted);font-size:0.82rem;" data-i18n="form2_gdpr">Accept prelucrarea datelor</label></div>
+                        <button type="button" class="btn-blue" style="width:100%;justify-content:center;" onclick="submitFormBS()"><i class="bi bi-send"></i><span data-i18n="form2_btn">Solicită ofertă</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="successMsg">✅</div>
+
+    <footer class="site-footer">
+        <div class="container text-center">
+            <div class="f-logo mb-1"><span class="fb">[</span><span class="fg">N1ce</span><span class="fb">]</span>Portofolio</div>
+            <p style="color:rgba(246,248,255,0.38);font-size:0.84rem;margin-bottom:0;">Esanu Cristian - Developer &amp; Designer · Cahul, Moldova</p>
+            <div class="f-links">
+                <a href="../index.html" data-i18n="nav_home">Acasă</a>
+                <a href="Despre.html" data-i18n="nav_about">Despre</a>
+                <a href="Proiecte.html" data-i18n="nav_projects">Proiecte</a>
+                <a href="Contact.html" data-i18n="nav_contact">Contact</a>
+            </div>
+            <p style="color:rgba(246,248,255,0.2);font-size:0.73rem;" data-i18n="footer_copy">© 2024 Esanu Cristian · Etapa I: CSS propriu</p>
+        </div>
+    </footer>
+
+    <button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="bi bi-arrow-up"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../Language/i18n.js"></script>
+    <script>
+        function toggleNav() {
+            document.getElementById('navLinks').classList.toggle('open');
+        }
+        window.addEventListener('scroll', () => {
+            document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 400);
+        });
+
+        function submitForm() {
+            if (!document.getElementById('cn').value || !document.getElementById('ce').value) {
+                alert(I18N.get('form_error'));
+                return;
+            }
+            showSuccess();
+        }
+
+        function submitFormBS() {
+            showSuccess();
+        }
+
+        function showSuccess() {
+            const m = document.getElementById('successMsg');
+            m.textContent = I18N.get('form_success');
+            m.style.display = 'block';
+            setTimeout(() => m.style.display = 'none', 3200);
+        }
+
+        I18N.init();
+    </script>
+</body>
+
+</html>
