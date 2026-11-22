@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# N1cePortfolio 2.1.0
 
-## Getting Started
+Локальный Next.js App Router проект портфолио Cr1s N1ce. Старый сайт лежит уровнем выше. Команды ниже выполняются из `portfolio-next`.
 
-First, run the development server:
+## Запуск и проверка
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Используйте Node.js 22 и версии из `package-lock.json`.
+
+```sh
+npm ci
+PORTFOLIO_MODE=demo npm run dev
+npm run lint
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:e2e
+npm run build -- --webpack
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Режим `demo` показывает 12 исходных записей и отключает Supabase, даже если в окружении есть его параметры. Деморежим не имеет сохранения, формы отправки и доступа владельца. Playwright запускает его на порту 3410, проверяет desktop и mobile, сохраняет свежие снимки главной в `test-results/`. Файлы в `artifacts/` относятся к предыдущему запуску.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Подключение Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Создайте отдельный проект Supabase. Отключите публичную регистрацию и анонимный вход в настройках Auth. Создайте владельца вручную и включите TOTP для Auth проекта.
+2. Примените файлы из `supabase/migrations/` по порядку. Используйте Supabase CLI с привязкой к выбранному проекту и предварительным просмотром списка миграций или SQL Editor на новой БД. На существующей БД сначала сверяйте историю миграций. Файлы создают схему, политики доступа, приватный bucket `portfolio` и импортируют исходные записи.
+3. В SQL Editor добавьте созданного пользователя в список владельцев. Вместо обозначения укажите UUID из Authentication → Users.
 
-## Learn More
+   ```sql
+   insert into public.portfolio_owners (user_id)
+   values ('<UUID владельца>')
+   on conflict do nothing;
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. Скопируйте `.env.example` в `.env.local`. Задайте `PORTFOLIO_MODE=supabase`, адрес проекта, его publishable key и тот же UUID в `PORTFOLIO_OWNER_ID`. При наличии подтверждённого публичного домена задайте `SITE_URL` для канонических URL, Open Graph и sitemap. Service-role key приложению не нужен.
+5. Откройте `/admin/login`, введите данные владельца и пройдите TOTP. После присвоения сессии AAL2 доступ проверяют сервер и RLS. Для предпросмотра черновиков используйте ссылку редактора проекта.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Документация [настроек Auth](https://supabase.com/docs/guides/auth/general-configuration), [MFA приложения](https://supabase.com/docs/guides/auth/auth-mfa) и [миграций Supabase](https://supabase.com/docs/guides/local-development/database-migrations).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Данные, публикация и медиа
 
-## Deploy on Vercel
+- Источник импорта находится в `../Language/projects.js`. `node scripts/import-legacy.mjs` обновляет снимок в новом приложении, а `node scripts/legacy-seed.mjs` воспроизводит исходную SQL-миграцию. После применения миграции к рабочей БД выпускайте дальнейшие SQL-изменения отдельными файлами. SQL импорта использует уникальные ID и не перезаписывает существующие записи при повторном исполнении.
+- Интерфейс поддерживает RO, EN и RU. Проектные тексты из старого каталога румынские. Румынский текст служит fallback до добавления переводов владельцем.
+- Публикация и изменения CMS инвалидируют тег `portfolio`. Публичный каталог читает только опубликованные записи; при недоступной БД сообщает об ошибке. Контактная форма пишет в раздел входящих CMS. Отправка электронной почты не подключена.
+- Для новых опубликованных проектов редактор требует 3-10 изображений и 1-3 видео. Старые импортированные проекты сохраняются без медиа до предоставления оригиналов. Прямая TUS-загрузка проверяет сигнатуру и SHA-256 перед добавлением файла в медиатеку. Ограничение приложения - 50 МБ. Для крупных установщиков используйте конкретный asset GitHub Releases или внешний объект, укажите размер и SHA-256. Для крупных видео укажите внешний URL. Ссылки на файлы MP4/WebM воспроизводятся встроенным плеером, прочие открываются как внешние ссылки.
+- Перед публикацией проверьте создание и повторный вход владельца, отказ анонимных изменений и прямого доступа к черновикам, загрузку и скачивание, смену статуса проекта, обновление кэша, доставку в CMS и реальные HTTP-статусы на выбранном хосте.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Приёмка
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[Пошаговая настройка тестового Supabase, проверки Auth/RLS, медиа, сборка и браузерная матрица](docs/acceptance.md).
+
+## Социальные ссылки
+
+В `/admin/settings` заполните поле **LinkedIn** HTTPS-адресом личного профиля на `linkedin.com` или `www.linkedin.com` с путём `/in/…`. По кнопке **Сохранить** ссылка обновится на главной рядом с GitHub, в контактах и в футере. Пустое поле скрывает её везде.
+
+В поле **Другие социальные сети** можно сохранить до восьми дополнительных ссылок, по одной строке в формате `Название | HTTPS-адрес`. Они показываются в контактах и футере под заданными названиями. Оба поля хранятся в существующем JSONB настроек Supabase. После сохранения сервер обновляет кэш, повторная сборка сайта не нужна.
+
+## Версия 2.1.0
+
+Перед запуском 2.1.0 примените на тестовом Supabase миграции 009–011 после 001–008. Подробности в [приёмке 2.1.0](docs/acceptance-2.1.0.md), [инструкции для CV и скачиваний](docs/downloads-and-cv.md), [отчёте о локализации](docs/localization-2.1.0.md), [отчёте о производительности](docs/performance-2.1.0.md) и [аудите безопасности](docs/security-audit-2.1.0.md).
