@@ -3,111 +3,129 @@
 import { useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
-import { discardMediaUpload, finalizeMediaUpload, prepareMediaUpload } from "@/app/admin/media-actions";
-import { uploadLimit, documentLimit, uploadType } from "@/lib/media-upload";
-import { terminateTusUpload, tusUpload, type UploadTicket } from "@/lib/tus-upload";
+import { discardMediaUpload, finalizeMediaUpload, prepareMediaUpload, signMediaPart } from "@/app/admin/media-actions";
+import { uploadLimit, uploadType } from "@/lib/media-upload";
+import { fingerprint, uploadParts } from "@/lib/r2-upload-browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function MediaUpload({kind, onUploaded}: {kind?: "image" | "document" | "installer"; onUploaded?: (id: string) => void}) {
-  const imagesOnly = kind === "image";
-  const documentsOnly = kind === "document";
+type MediaKind = NonNullable<ReturnType<typeof uploadType>>["kind"];
+const maxSize = uploadLimit / 1024 ** 2;
+const mib = (bytes: number) => (bytes / 1024 ** 2).toFixed(2);
+
+export function MediaUpload({kind, replacement, cvOnly, onUploaded}: {kind?: MediaKind; replacement?: string; cvOnly?: boolean; onUploaded?: (id: string) => void}) {
   const [file, setFile] = useState<File>();
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [finalizing, setFinalizing] = useState(false);
+  const [transfer, setTransfer] = useState({bytes: 0, speed: 0});
   const [locked, setLocked] = useState(false);
-  const ticket = useRef<UploadTicket>(undefined);
-  const location = useRef<string>(undefined);
-  const transmitted = useRef(false);
+  const operation = useRef<{id: string; fingerprint?: Awaited<ReturnType<typeof fingerprint>>; completed: Set<number>}>(null);
   const active = useRef<AbortController>(null);
+  const [cancelRequested, setCancelRequested] = useState(false);
   const router = useRouter();
+
   const reset = () => {
-    ticket.current = undefined;
-    location.current = undefined;
-    transmitted.current = false;
-    setFile(undefined);
-    setProgress(0);
+    operation.current = null;
+    setCancelRequested(false);
     setLocked(false);
+    setFile(undefined);
+    setTransfer({bytes: 0, speed: 0});
   };
+
+  const cancel = async () => {
+    setCancelRequested(true);
+    if (!operation.current) { reset(); return; }
+    const result = await discardMediaUpload(operation.current.id).catch(() => ({error: "Отмена не подтверждена."}));
+    if (!result.error) reset();
+    setStatus(result.error ?? "Загрузка отменена.");
+  };
+
   const {getRootProps, getInputProps, isDragActive} = useDropzone({
-    multiple: false, minSize: 1, maxSize: documentsOnly ? documentLimit : uploadLimit, disabled: pending || locked,
-    accept: documentsOnly ? {
-      "application/pdf": [".pdf"],
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-    } : imagesOnly ? {
-      "image/jpeg": [".jpg", ".jpeg"], "image/png": [".png"],
-      "image/webp": [".webp"], "image/avif": [".avif"],
-    } : undefined,
+    multiple: false, minSize: 1, maxSize: uploadLimit, disabled: pending || locked,
     validator: next => {
       const type = uploadType(next.name);
-      return type && (!kind || type.kind === kind)
-        ? null : { code: "file-extension", message: "Расширение не поддерживается." };
+      return type && (!kind || type.kind === kind) && (!cvOnly || ["pdf", "docx"].includes(type.extension))
+        ? null : {code: "file-extension", message: "Расширение не поддерживается."};
     },
     onDropAccepted: ([next]) => { setFile(next); setStatus(""); },
-    onDropRejected: () => { setFile(undefined); setStatus(documentsOnly ? "Выберите PDF или DOCX размером до 15 МБ." : imagesOnly ? "Выберите одно изображение JPEG, PNG, WebP или AVIF до 50 МБ." : "Нужен один файл поддерживаемого формата размером до 50 МБ."); },
+    onDropRejected: () => { setFile(undefined); setStatus(`Выберите один файл поддерживаемого формата до ${maxSize} МБ.`); },
   });
 
   return <form className="admin-form" onSubmit={async event => {
     event.preventDefault();
-    if (!file || pending || active.current) return;
+    if (!file || active.current || cancelRequested) return;
     const form = new FormData(event.currentTarget);
     const controller = new AbortController();
     active.current = controller;
     setPending(true);
-    setStatus("Подготовка загрузки…");
+    setLocked(true);
+    const current = operation.current ??= {id: crypto.randomUUID(), completed: new Set()};
     try {
-      if (!ticket.current) {
-        const result = await prepareMediaUpload({ name: file.name, bytes: file.size, alt: form.get("alt"), poster: kind ? "" : form.get("poster") });
-        if (!result.ticket) { setStatus(result.error ?? "Операция не выполнена."); return; }
-        ticket.current = result.ticket;
-        setLocked(true);
+      setStatus("Подготовка загрузки…");
+      current.fingerprint ??= await fingerprint(file, controller.signal);
+      const result = await prepareMediaUpload({
+        id: current.id, name: file.name, bytes: file.size, digest: current.fingerprint.digest, replacement,
+        alt: form.get("alt") ?? "", poster: form.get("poster") ?? "",
+      });
+      controller.signal.throwIfAborted();
+      let assetId = result.assetId;
+      if (!assetId) {
+        if (!result.uploadId) throw new Error(result.error);
+        setStatus("Передача в Cloudflare R2…");
+        const started = performance.now();
+        let initial: number | undefined;
+        await uploadParts(file, current.fingerprint.checksums, current.completed, controller.signal, async (part, checksum) => {
+          const signed = await signMediaPart(current.id, part, checksum);
+          if (!signed.url) throw new Error(signed.error);
+          return signed.url;
+        }, bytes => {
+          initial ??= bytes;
+          const seconds = Math.max(0.1, (performance.now() - started) / 1000);
+          setTransfer({bytes, speed: Math.max(0, bytes - initial) / seconds});
+        });
+        controller.signal.throwIfAborted();
+        setFinalizing(true);
+        setStatus("Проверка файла…");
+        const completed = await finalizeMediaUpload(current.id);
+        if (!completed.assetId) throw new Error(completed.error);
+        assetId = completed.assetId;
       }
-      if (!transmitted.current && !controller.signal.aborted) {
-        setStatus("Передача в Storage…");
-        await tusUpload(ticket.current, file, location.current, controller.signal,
-          address => { location.current = address; }, setProgress);
-        transmitted.current = true;
-      }
-      if (controller.signal.aborted) { setStatus("Загрузка на паузе."); return; }
-      setStatus("Проверка файла…");
-      const uploadedId = ticket.current.id;
-      const result = await finalizeMediaUpload(uploadedId);
-      if (!result.success) { setStatus(result.error ?? "Операция не выполнена."); return; }
       reset();
-      onUploaded?.(uploadedId);
-      setStatus(imagesOnly ? "Фотография загружена. Проверьте превью и сохраните портрет." : "Файл проверен и добавлен в медиатеку.");
+      onUploaded?.(assetId);
+      setStatus(replacement ? "Файл заменён." : kind === "image" && onUploaded
+        ? "Фотография загружена. Проверьте превью и сохраните портрет." : "Файл доступен в медиатеке.");
       router.refresh();
     } catch (error) {
-      setStatus(controller.signal.aborted ? "Загрузка на паузе." :
-        error instanceof Error && error.message.startsWith("Передача") ? error.message : "Загрузка прервана. Повторите попытку.");
+      if (controller.signal.aborted) await cancel();
+      else setStatus(error instanceof Error && !error.message.startsWith("R2") ? error.message : "Загрузка прервана. Повторите попытку.");
     } finally {
       active.current = null;
+      setFinalizing(false);
       setPending(false);
     }
   }}>
-    <div {...getRootProps({ className: "dropzone", "aria-label": "Выбрать файл" })}><input {...getInputProps()} />{file?.name ?? (isDragActive ? "Отпустите файл" : documentsOnly ? "Выберите PDF или DOCX до 15 МБ" : imagesOnly ? "Выберите фотографию до 50 МБ" : "Выберите файл до 50 МБ")}</div>
-    <label className="field">Альтернативный текст<Input name="alt" maxLength={200} disabled={pending || locked} /></label>
-    {!kind && <label className="field">URL постера для видео<Input type="url" name="poster" disabled={pending || locked} /></label>}
-    {file && locked && <progress aria-label="Передано байтов" value={progress} max={file.size} />}
+    <div {...getRootProps({className: "dropzone", "aria-label": "Выбрать файл"})}>
+      <input {...getInputProps()} />
+      {file ? `${file.name} · ${mib(file.size)} МБ` : isDragActive ? "Отпустите файл" : `Выберите файл до ${maxSize} МБ`}
+    </div>
+    {!replacement && <label className="field">Альтернативный текст<Input name="alt" maxLength={200} readOnly={locked} /></label>}
+    {!kind && !replacement && <label className="field">URL постера для видео<Input type="url" name="poster" readOnly={locked} /></label>}
+    {file && locked && <div>
+      <progress aria-label="Передано байтов" value={transfer.bytes} max={file.size} />
+      <span> {Math.floor(100 * transfer.bytes / file.size)}% · {mib(transfer.speed)} МБ/с
+        {transfer.speed > 0 && ` · осталось ${Math.ceil((file.size - transfer.bytes) / transfer.speed)} с`}
+      </span>
+    </div>}
     <div className="actions">
-      <Button type="submit" disabled={!file || pending}>{locked ? "Продолжить или повторить" : "Загрузить в Storage"}</Button>
-      {pending && progress < (file?.size ?? 0) && <Button type="button" variant="outline" onClick={() => active.current?.abort()}>Пауза</Button>}
-      {locked && !pending && <Button type="button" variant="outline" onClick={async () => {
-        if (!ticket.current) return;
+      <Button type="submit" disabled={!file || pending || cancelRequested}>{locked ? "Повторить" : replacement ? "Заменить" : "Загрузить в R2"}</Button>
+      {locked && !finalizing && <Button type="button" variant="outline" onClick={async () => {
+        if (active.current) { active.current.abort(); return; }
+        const controller = new AbortController();
+        active.current = controller;
         setPending(true);
-        try {
-          const result = await discardMediaUpload(ticket.current.id);
-          if (result.success) {
-            if (!transmitted.current && location.current) await terminateTusUpload(ticket.current, location.current);
-            reset();
-          }
-          setStatus(result.error ?? "Загрузка отменена.");
-        } catch {
-          setStatus("Отмена не подтверждена. Повторите попытку.");
-        } finally {
-          setPending(false);
-        }
+        try { await cancel(); }
+        finally { active.current = null; setPending(false); }
       }}>Отменить загрузку</Button>}
     </div>
     {status && <p role="status">{status}</p>}

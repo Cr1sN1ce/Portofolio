@@ -78,7 +78,7 @@ export async function ProjectDetail({project, previewLocale}: {project: Project;
         <ul>{release.assets.map(asset => {
           const url = preview ? assetHref(asset.url,true) : `/downloads/${asset.id}`;
           return url && <li key={url}><a href={url}>{t("download")} · {asset.os} · {asset.architecture} · {asset.format}{asset.portable && " · Portable"} · {new Intl.NumberFormat(locale, {style:"unit", unit:"megabyte", maximumFractionDigits:2}).format(asset.bytes / 1e6)}</a><br/><code>SHA-256 {asset.sha256}</code>
-            <small> · {asset.source === "supabase" ? "Supabase Storage" : asset.source === "github" ? "GitHub Releases" : t("externalStorage")}</small>
+            <small> · {asset.source === "cloudflare_r2" ? "Cloudflare R2" : asset.source === "supabase" ? "Supabase Storage" : asset.source === "github" ? "GitHub Releases" : t("externalStorage")}</small>
             {asset.signature_info && <p>{t("signatureInfo")} {asset.signature_info}</p>}
           </li>;
         })}</ul>

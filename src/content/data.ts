@@ -9,7 +9,7 @@ export type Translation = {locale: string; title: string; summary: string; descr
 };
 export type Media = {id?: string; kind: "image" | "video"; url: string; alt: string; poster?: string | null; cover: boolean; position: number};
 export type ProjectLink = {kind: string; label?: string | null; url: string};
-export type ReleaseAsset = {id: string; portable: boolean; source: "supabase" | "github" | "external"; signature_info: string | null; os: string; architecture: string; format: string; bytes: number; sha256: string; url: string};
+export type ReleaseAsset = {id: string; portable: boolean; source: "cloudflare_r2" | "supabase" | "github" | "external"; signature_info: string | null; os: string; architecture: string; format: string; bytes: number; sha256: string; url: string};
 export type Release = {version: string; channel: "stable" | "beta"; released_on: string; notes: string; notes_locale: string | null; assets: ReleaseAsset[]};
 export type Project = {
   id: string; legacy_id?: string | null; slug: string; project_type: string; lifecycle: string;

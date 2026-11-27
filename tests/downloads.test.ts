@@ -5,6 +5,7 @@ import { externalDownload } from "@/lib/downloads";
 import { cvInput } from "@/lib/cv";
 
 const mocks = vi.hoisted(() => ({publicClient:vi.fn(), requireOwner:vi.fn(), result:vi.fn(), sign:vi.fn(), filters:vi.fn()}));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/public", () => ({publicClient:mocks.publicClient}));
 vi.mock("@/lib/supabase/owner", () => ({requireOwner:mocks.requireOwner}));
 const id = "c4ca4238-a0b9-4382-8dcc-509a6f75849b";
@@ -57,7 +58,7 @@ it("returns an unavailable status on DB error and ignores visitor redirect param
 });
 
 it("signs a published CV for attachment with its original name", async () => {
-  mocks.result.mockResolvedValue({data:{media_assets:{object_path:"incoming/file/asset.pdf",file_name:"Developer CV.pdf",kind:"document",mime:"application/pdf"}},error:null});
+  mocks.result.mockResolvedValue({data:{media_assets:{provider:"supabase",object_path:"incoming/file/asset.pdf",file_name:"Developer CV.pdf",kind:"document",mime:"application/pdf"}},error:null});
   mocks.sign.mockResolvedValue({data:{signedUrl:"https://storage.example/signed"},error:null});
   expect((await cvDownload(request,params)).status).toBe(302);
   expect(mocks.filters.mock.calls).toContainEqual(["publication_status","published"]);
@@ -69,4 +70,25 @@ it("checks owner authorization before previewing a private CV", async () => {
   mocks.requireOwner.mockRejectedValue(new Error("Access denied"));
   await expect(cvDownload(preview,params)).rejects.toThrow("Access denied");
   expect(mocks.sign).not.toHaveBeenCalled();
+});
+
+it("redirects a published R2 installer to a short-lived attachment on the R2 origin", async () => {
+  vi.stubEnv("R2_ENDPOINT", "https://example.r2.cloudflarestorage.com");
+  vi.stubEnv("R2_BUCKET_NAME", "portfolio");
+  vi.stubEnv("R2_ACCESS_KEY_ID", "test-key");
+  vi.stubEnv("R2_SECRET_ACCESS_KEY", "test-secret");
+  try {
+    mocks.result.mockResolvedValue({data:{url:null, media_assets:{
+      provider:"cloudflare_r2", object_path:"assets/test/asset.exe", kind:"installer", file_name:"Setup.exe",
+    }},error:null});
+    const response = await releaseDownload(request, params);
+    expect(response.status).toBe(302);
+    const redirect = new URL(response.headers.get("location")!);
+    expect(redirect.origin).toBe("https://example.r2.cloudflarestorage.com");
+    expect(redirect.searchParams.get("X-Amz-Expires")).toBe("60");
+    expect(redirect.searchParams.get("response-content-disposition")).toContain('attachment; filename="Setup.exe"');
+    expect(mocks.sign).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

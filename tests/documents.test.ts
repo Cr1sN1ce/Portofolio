@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
-import { isPdfDocument, isWordDocument } from "@/lib/document-format";
-import { documentLimit, uploadType } from "@/lib/media-upload";
+import { docxMime, verifyDocumentRanges } from "@/lib/document-format";
+import { uploadType } from "@/lib/media-upload";
+
+const verify = (data: Buffer, mime: string) =>
+  verifyDocumentRanges(async (offset, length) => data.subarray(offset, offset + length), data.length, mime);
+const isWordDocument = (data: Buffer) => verify(data, docxMime);
+const isPdfDocument = (data: Buffer) => verify(data, "application/pdf");
 
 function storedZip(entries: Record<string,string>) {
   const local: Buffer[] = [];
@@ -40,20 +45,19 @@ const word = {
   "word/document.xml": "<w:document xmlns:w='http://schemas.openxmlformats.org/wordprocessingml/2006/main'><w:body/></w:document>",
 };
 
-it("checks OOXML parts rather than trusting ZIP magic or the extension", () => {
-  expect(isWordDocument(storedZip(word))).toBe(true);
-  expect(isWordDocument(storedZip({"readme.txt":"plain archive"}))).toBe(false);
-  expect(isWordDocument(storedZip({...word,"word/vbaProject.bin":"fixture"}))).toBe(false);
-  expect(isWordDocument(storedZip(word).subarray(0,-8))).toBe(false);
+it("checks OOXML parts rather than trusting ZIP magic or the extension", async () => {
+  expect(await isWordDocument(storedZip(word))).toBe(true);
+  expect(await isWordDocument(storedZip({"readme.txt":"plain archive"}))).toBe(false);
+  expect(await isWordDocument(storedZip({...word,"word/vbaProject.bin":"fixture"}))).toBe(false);
+  expect(await isWordDocument(storedZip(word).subarray(0,-8))).toBe(false);
   expect(uploadType("CV.DOCM")).toBeNull();
   expect(uploadType("CV.PDF")?.kind).toBe("document");
-  expect(documentLimit).toBe(15_000_000);
 });
 
-it("requires a PDF header, trailer and a valid cross-reference location", () => {
+it("requires a PDF header, trailer and a valid cross-reference location", async () => {
   const prefix = "%PDF-1.7\n";
   const pdf = Buffer.from(prefix + "xref\n0 1\n0000000000 65535 f\ntrailer\n<< /Size 1 >>\nstartxref\n9\n%%EOF\n");
-  expect(isPdfDocument(pdf)).toBe(true);
-  expect(isPdfDocument(Buffer.from(prefix))).toBe(false);
-  expect(isPdfDocument(Buffer.from(pdf.toString().replace("startxref\n9","startxref\n900")))).toBe(false);
+  expect(await isPdfDocument(pdf)).toBe(true);
+  expect(await isPdfDocument(Buffer.from(prefix))).toBe(false);
+  expect(await isPdfDocument(Buffer.from(pdf.toString().replace("startxref\n9","startxref\n900")))).toBe(false);
 });

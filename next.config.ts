@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { tusEndpoint } from "./src/lib/media-upload";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
@@ -35,8 +34,9 @@ const nextConfig: NextConfig = {
     const connect = new Set(["'self'"]);
     if (process.env.NODE_ENV !== "production") connect.add("ws:");
     try {
-      const url = process.env.SUPABASE_URL;
-      if (url) connect.add(new URL(tusEndpoint(url,process.env.SUPABASE_STORAGE_UPLOAD_URL)).origin);
+      const account = process.env.R2_ACCOUNT_ID;
+      const endpoint = process.env.R2_ENDPOINT || (account && `https://${account}.r2.cloudflarestorage.com`);
+      if (endpoint) connect.add(new URL(endpoint).origin);
     } catch {
       // Invalid Storage URLs are rejected by the upload action.
     }

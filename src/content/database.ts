@@ -5,7 +5,7 @@ import { normalizeDisplayText } from "@/lib/display-text";
 import { publicClient } from "@/lib/supabase/public";
 import type { Category, Project, Translation } from "./data";
 
-type Asset = {id: string; kind: "image" | "video" | "installer" | "document"; object_path: string | null; url: string | null; alt: string; poster: string | null};
+type Asset = {id: string; kind: "image" | "video" | "installer" | "document"; object_path: string | null; url: string | null; alt: string; poster: string | null; provider?: string};
 type ProjectRow = Omit<Project, "categories" | "technologies" | "media" | "translations" | "links" | "releases"> & {
   project_translations: Translation[];
   project_categories: {categories: Category | null}[];
@@ -23,7 +23,7 @@ export const projectSelect = `id,legacy_id,slug,project_type,lifecycle,open_sour
   project_technologies(position,technologies(name)),
   project_media(position,cover,media_assets(id,kind,object_path,url,alt,poster)),
   project_links(kind,label,url,position),
-  project_releases(version,channel,released_on,notes,notes_locale,release_assets(id,os,architecture,format,bytes,sha256,url,external_verified,portable,source,signature_info,media_assets(id,kind,object_path,url,alt,poster)))`;
+  project_releases(version,channel,released_on,notes,notes_locale,release_assets(id,os,architecture,format,bytes,sha256,url,external_verified,portable,source,signature_info,media_assets(id,kind,object_path,url,alt,poster,provider)))`;
 
 const catalogSelect = projectSelect.slice(0, projectSelect.indexOf(",\n  project_releases")).replace(",localized", "");
 
@@ -48,7 +48,7 @@ export function mapProject(row: ProjectRow): Project {
       version:release.version, channel:release.channel, released_on:release.released_on, notes:normalizeDisplayText(release.notes), notes_locale:release.notes_locale,
       assets: release.release_assets.flatMap(({media_assets, external_verified, ...asset}) => {
         const url = asset.url ? (external_verified ? externalDownload(asset.url) : null) : assetUrl(media_assets);
-        return url ? [{...asset, url}] : [];
+        return url ? [{...asset, source: media_assets?.provider === "cloudflare_r2" ? "cloudflare_r2" : asset.source, url}] : [];
       }),
     })),
   };

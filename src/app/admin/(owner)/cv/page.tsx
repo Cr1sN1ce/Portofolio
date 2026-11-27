@@ -10,7 +10,7 @@ export default async function CvManager({searchParams}: PageProps<"/admin/cv">) 
   const client = await requireOwner();
   const [query, files, documents] = await Promise.all([
     searchParams,
-    client.from("media_assets").select("id,file_name").eq("kind","document").order("created_at",{ascending:false}),
+    client.from("media_assets").select("id,file_name").eq("kind","document").in("mime", ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]).order("created_at",{ascending:false}),
     client.from("cv_documents").select("id,title,document_type,locale,media_asset_id,publication_status,is_default,sort_order").order("sort_order").overrideTypes<Cv[], {merge:false}>(),
   ]);
   if (files.error || documents.error) return <section className="admin-panel"><h1>Резюме</h1><p role="alert">Резюме недоступны. Проверьте настройки базы и миграции версии 2.1.0.</p></section>;
@@ -18,7 +18,7 @@ export default async function CvManager({searchParams}: PageProps<"/admin/cv">) 
     <h1>Резюме</h1>
     {query.saved && <p role="status">Изменения сохранены.</p>}
     {query.error && <p role="alert">Изменения не сохранены. Проверьте поля и наличие другого основного CV для этого языка.</p>}
-    <details><summary>Загрузить PDF или DOCX</summary><MediaUpload kind="document" /></details>
+    <details><summary>Загрузить PDF или DOCX</summary><MediaUpload kind="document" cvOnly /></details>
     {[null,...documents.data].map(cv => <details className="admin-editor-row" key={cv?.id ?? "new"}>
       <summary>{cv ? `${cv.title} · ${cv.locale.toUpperCase()} · ${cv.publication_status === "published" ? "Опубликовано" : "Черновик"}` : "Создать резюме"}</summary>
       <form className="admin-form" action={saveCv.bind(null,cv?.id ?? null)}>
