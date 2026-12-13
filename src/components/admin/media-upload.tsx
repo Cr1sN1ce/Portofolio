@@ -69,9 +69,10 @@ export function MediaUpload({kind, replacement, cvOnly, onUploaded}: {kind?: Med
         alt: form.get("alt") ?? "", poster: form.get("poster") ?? "",
       });
       controller.signal.throwIfAborted();
+      if ("error" in result) throw new Error(result.error);
       let assetId = result.assetId;
       if (!assetId) {
-        if (!result.uploadId) throw new Error(result.error);
+        if (!result.uploadId) throw new Error("Не удалось подготовить загрузку.");
         setStatus("Передача в Cloudflare R2…");
         const started = performance.now();
         let initial: number | undefined;
