@@ -49,14 +49,44 @@ export function getTranslation(project: Pick<Project, "translations">, locale: s
   };
 }
 
+const demoAdditions: Project[] = ["N1ceClicker","N1ceOS"].map((title,i)=>{
+  const slug=i?"n1ce-os":"n1ce-clicker";
+  const text=i ? [
+    ["ru","Две оболочки одного рабочего стола.","В FurrOS панель задач находится внизу. В Chocolate OS приложения собраны справа, а в настройках можно выбрать оформление рабочего стола."],
+    ["en","Two looks for one desktop.","FurrOS puts the taskbar along the bottom. Chocolate OS moves apps to a side dock and shows desktop styles in Settings."],
+    ["ro","Două stiluri pentru același desktop.","FurrOS are bara de activități jos. Chocolate OS grupează aplicațiile în dreapta și afișează temele în setări."]
+  ] : [
+    ["ru","Интерактивный счётчик кликов.","В демонстрации на главной нажимайте клавиши 1×, 2× и 5×. Каждая прибавляет к счёту указанное число."],
+    ["en","An interactive click counter.","Press the 1×, 2× and 5× keys on the home page to add their values to your score."],
+    ["ro","Un contor interactiv de clicuri.","Apasă tastele 1×, 2× și 5× de pe pagina principală pentru a adăuga valorile lor la scor."]
+  ];
+  return {id:slug,slug,project_type:"desktop",lifecycle:"unknown",open_source:null,featured:true,
+    position:legacyProjects.length+i,year:null,technologies:[],links:[],releases:[],
+    categories:[{slug:"desktop",name:"Desktop"}],
+    translations:text.map(([locale,summary,description])=>({locale,title,summary,description})),
+    media:i?["furros","chocolate"].map((file,position)=>({kind:"image" as const,url:"/showcase/"+file+".png",alt:position?"Chocolate OS":"FurrOS",cover:!position,position})):[]
+  };
+});
+const demoProjects=[...legacyProjects,...demoAdditions];
+
+// Keep the supplied screenshots on the published OS page until CMS media is set.
+function withShowcaseMedia(project: Project) {
+  if (project.slug !== "n1ce-os" || project.media.length) return project;
+  return {...project, media:demoAdditions.find(p=>p.slug===project.slug)!.media};
+}
+
 export async function getCatalog() {
   if (process.env.PORTFOLIO_MODE !== "demo") {
-    return readPublicCatalog();
+    const catalog=await readPublicCatalog();
+    return {...catalog,projects:catalog.projects.map(withShowcaseMedia)};
   }
-  return {projects: legacyProjects, categories: [...new Map(legacyProjects.flatMap(p => p.categories).map(c => [c.slug, c])).values()], available: true, demo: true};
+  return {projects: demoProjects, categories: [...new Map(demoProjects.flatMap(p => p.categories).map(c => [c.slug, c])).values()], available: true, demo: true};
 }
 
 export async function getProject(slug: string) {
-  if (process.env.PORTFOLIO_MODE !== "demo") return readPublicProject(slug);
-  return {available:true, project:legacyProjects.find(project => project.slug === slug) ?? null};
+  if (process.env.PORTFOLIO_MODE !== "demo") {
+    const result=await readPublicProject(slug);
+    return {...result,project:result.project && withShowcaseMedia(result.project)};
+  }
+  return {available:true, project:demoProjects.find(project => project.slug === slug) ?? null};
 }

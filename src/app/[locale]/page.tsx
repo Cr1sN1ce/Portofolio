@@ -1,3 +1,4 @@
+import { Showcase } from "@/components/site/showcase";
 import { CvDownloads } from "@/components/site/cv-downloads";
 import { SocialLinks } from "@/components/site/social-links";
 import { readPageText, readSettings } from "@/content/database";
@@ -7,7 +8,7 @@ import Image from "next/image";
 import { AppWindow, Braces, Layers3 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { getCatalog } from "@/content/data";
+import { getCatalog, getTranslation } from "@/content/data";
 import { ProjectCard } from "@/components/site/project-card";
 
 export const generateMetadata=({params}:PageProps<"/[locale]">)=>pageMetadata(params,"home","/","hero1","intro");
@@ -20,7 +21,22 @@ export default async function Home() {
   const technologies = [...new Set(catalog.projects.flatMap(p => p.technologies))];
   const featured = catalog.projects.filter(project => project.featured).slice(0, 4);
 
+  const scenes = new Map([["file-organizer","folder"],["n1ce-clicker","keys"],["n1ce-os","os"]]);
+  const sceneFor = (p:typeof catalog.projects[number]) => scenes.get(p.slug) ?? scenes.get(p.legacy_id || "") ?? scenes.get(p.slug.replace(/^n1ce(clicker|os)$/, "n1ce-$1"));
+  const ordered = [...Array.from(scenes.values(), kind => catalog.projects.find(p => sceneFor(p) === kind)), ...featured, ...catalog.projects];
+  const slides = [...new Set(ordered)].flatMap(p => {
+    if (!p) return [];
+    const text = getTranslation(p,locale);
+    if (!text) return [];
+    return [{
+      slug:p.slug, title:text.title, lang:text.locale, summary:text.summary,
+      kind:sceneFor(p) || "stack",
+      tags:[...new Set([...p.technologies, p.project_type, String(p.year || text.title), text.title])]
+    }];
+  }).slice(0,3);
+
   return <>
+    <Showcase slides={slides} />
     <section className="hero-section">
       <div className="container hero-grid">
         <div className="hero-copy">

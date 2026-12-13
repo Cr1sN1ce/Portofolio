@@ -33,7 +33,9 @@ describe("legacy catalog", () => {
     vi.stubEnv("SUPABASE_URL", "https://configured.example.test");
     vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-key");
     expect(supabaseConfig()).toBeNull();
-    expect(await getCatalog()).toMatchObject({ available: true, demo: true, projects: legacyProjects });
+    expect(await getCatalog()).toMatchObject({ available: true, demo: true, projects: [
+      ...legacyProjects, {slug:"n1ce-clicker"}, {slug:"n1ce-os",media:[{alt:"FurrOS"},{alt:"Chocolate OS"}]}
+    ] });
   });
 
   it("redirects every legacy identifier and rejects missing records", async () => {

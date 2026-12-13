@@ -6,6 +6,7 @@ import { SiteHeader, SiteFooter } from "@/components/site/chrome";
 import { Themes } from "@/components/site/preferences";
 import "../fonts.css";
 import "../globals.css";
+import "../showcase.css";
 
 export function generateStaticParams() {
   return routing.locales.map(locale => ({locale}));
@@ -20,7 +21,7 @@ export default async function Layout({children, params}: LayoutProps<"/[locale]"
   const clientMessages = Object.fromEntries(clientKeys.map(key => [key,messages[key]]));
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body>
+      <body className="portfolio">
         <NextIntlClientProvider messages={clientMessages}>
           <Themes>
             <a className="skip-link" href="#main">{t("skip")}</a>

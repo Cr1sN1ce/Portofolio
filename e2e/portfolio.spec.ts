@@ -33,10 +33,10 @@ test("legacy links keep their locale and CMS rejects guests", async ({ request }
 test("catalog supports category, alphabetical ordering and list layout", async ({ page }) => {
   await page.goto("/en/projects");
   await page.getByLabel("Categories").selectOption("desktop");
-  await page.getByLabel("Sort", { exact: true }).selectOption("title");
+  await page.getByRole("combobox", { name: "Sort", exact: true }).selectOption("title");
   await page.getByLabel("Layout").selectOption("list");
   await page.getByRole("button", { name: "Apply" }).click();
-  await expect(page.getByText("Projects · 6")).toBeVisible();
+  await expect(page.getByText("Projects · 8")).toBeVisible();
   const list = page.locator(".project-list");
   await expect(list.getByRole("heading").first()).toHaveText("App Binder");
 });
@@ -49,7 +49,7 @@ test("language, theme and navigation remain usable with the keyboard", async ({ 
   await theme.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByLabel("Language").selectOption("ru");
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("ru");
   await expect(page.locator("html")).toHaveAttribute("lang","ru");
   await page.getByRole("navigation").getByRole("link",{name:"Проекты"}).click();
   await expect(page).toHaveURL(/\/ru\/projects$/);
@@ -82,7 +82,7 @@ test("language switch preserves the project route and labels the complete fallba
   await page.goto("/en/projects/language-binder");
   await expect(page.getByRole("status")).toContainText("Translation unavailable");
   await expect(page.getByRole("heading",{name:"Language Binder"}).locator("..")).toHaveAttribute("lang","ro");
-  await page.getByLabel("Language").selectOption("ru");
+  await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("ru");
   await expect(page).toHaveURL(/\/ru\/projects\/language-binder$/);
   await expect(page.getByRole("status")).toContainText("Перевод недоступен");
   await expect(page.getByRole("heading",{name:"Language Binder"})).toBeVisible();
