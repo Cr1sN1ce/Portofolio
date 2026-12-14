@@ -25,9 +25,11 @@ test("legacy links keep their locale and CMS rejects guests", async ({ request }
   const legacy = await request.get("/AC-Pages/project.html?id=language-binder&lang=ru", { maxRedirects: 0 });
   expect(legacy.status()).toBe(308);
   expect(legacy.headers().location).toBe("/ru/projects/language-binder");
-  const admin = await request.get("/admin/projects", { maxRedirects: 0 });
-  expect(admin.status()).toBe(307);
-  expect(admin.headers().location).toBe("/admin/login");
+  for (const path of ["/admin","/admin/login","/admin/mfa","/admin/projects","/studio/login"]) {
+    const admin = await request.get(path,{maxRedirects:0});
+    expect(admin.status()).toBe(404);
+    expect(admin.headers().location).toBeUndefined();
+  }
 });
 
 test("catalog supports category, alphabetical ordering and list layout", async ({ page }) => {

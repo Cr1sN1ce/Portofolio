@@ -13,7 +13,7 @@ import { storageAdmin } from "@/lib/supabase/storage-admin";
 import { webUrl } from "@/lib/admin-schema";
 import { partLength, uploadLimit, uploadType } from "@/lib/media-upload";
 import { attachment, r2 } from "@/lib/r2";
-import { abortUpload, deleteObject, flushR2Deletions, missing, objectSize, verifyR2Format } from "@/lib/r2-upload-server";
+import { abortUpload, deleteObject, flushR2Deletions, missing, objectSize, verifyR2Digest, verifyR2Format } from "@/lib/r2-upload-server";
 
 const mediaMeta = z.object({
   alt: z.string().trim().max(200),
@@ -116,6 +116,7 @@ export async function signMediaPart(id: string, part: number, checksum: string):
 }
 
 export async function finalizeMediaUpload(id: string): Promise<ActionResult<{assetId: string}>> {
+  const started = performance.now();
   try {
     const {db, ownerId, ticket} = await uploadContext(id, true);
     if (!ticket?.upload_id || ticket.discarded || Date.parse(ticket.expires_at) <= Date.now()) return failure;
@@ -144,14 +145,22 @@ export async function finalizeMediaUpload(id: string): Promise<ActionResult<{ass
     if (storedBytes !== ticket.bytes || !await verifyR2Format(ticket.object_key, ticket.bytes, ticket.mime)) {
       return {error: "Размер или формат сохранённого файла не совпадает. Отмените загрузку и выберите корректный файл."};
     }
+    if (!await verifyR2Digest(ticket.object_key, ticket.bytes, ticket.digest)) return failure;
     const result = await db.rpc("finish_portfolio_r2_upload", {ticket_id: id, ticket_owner: ownerId});
     if (result.error || !result.data) return failure;
     await flushR2Deletions(ticket.replacement_path ?? ticket.object_key).catch(() => {});
     updateTag("portfolio");
-    revalidatePath("/admin", "layout");
+    revalidatePath("/studio", "layout");
     return {assetId: result.data as string};
   } catch {
     return failure;
+  } finally {
+    if (process.env.VERCEL_ENV === "preview") {
+      console.info("preview_finalize", JSON.stringify({
+        durationMs: Math.round(performance.now() - started),
+        rssMiB: Math.round(process.memoryUsage.rss() / 1048576),
+      }));
+    }
   }
 }
 
@@ -188,39 +197,39 @@ export async function cleanExpiredUploads() {
     }
     await flushR2Deletions();
   } catch {
-    redirect("/admin/media?error=cleanup");
+    redirect("/studio/media?error=cleanup");
   }
-  revalidatePath("/admin/media");
-  redirect("/admin/media?cleaned=1");
+  revalidatePath("/studio/media");
+  redirect("/studio/media?cleaned=1");
 }
 
 export async function registerExternalMedia(form: FormData) {
   const client = await checkMutation();
   const schema = mediaMeta.extend({kind:z.enum(["image","video"]),url:webUrl});
   const parsed = schema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect("/admin/media?error=url");
+  if (!parsed.success) redirect("/studio/media?error=url");
   const {error} = await client.from("media_assets").insert({...parsed.data,provider:"external",poster:parsed.data.poster || null});
-  if (error) redirect("/admin/media?error=save");
-  revalidatePath("/admin/media");
-  redirect("/admin/media?saved=1");
+  if (error) redirect("/studio/media?error=save");
+  revalidatePath("/studio/media");
+  redirect("/studio/media?saved=1");
 }
 
 export async function deleteMedia(id: string) {
   const client = await checkMutation();
-  if (!z.uuid().safeParse(id).success) redirect("/admin/media?error=delete");
+  if (!z.uuid().safeParse(id).success) redirect("/studio/media?error=delete");
   const result = await client.from("media_assets").delete().eq("id",id).select("object_path,provider").maybeSingle();
-  if (result.error || !result.data) redirect("/admin/media?error=used");
+  if (result.error || !result.data) redirect("/studio/media?error=used");
   updateTag("portfolio");
-  revalidatePath("/admin/media");
+  revalidatePath("/studio/media");
   if (result.data.provider === "supabase" && result.data.object_path) {
     const cleanup = await client.storage.from("portfolio").remove([result.data.object_path]);
-    if (cleanup.error) redirect("/admin/media?error=legacy-cleanup");
+    if (cleanup.error) redirect("/studio/media?error=legacy-cleanup");
   }
   if (result.data.provider === "cloudflare_r2" && result.data.object_path) {
     try {
       await flushR2Deletions(result.data.object_path);
     } catch {
-      redirect("/admin/media?error=cleanup");
+      redirect("/studio/media?error=cleanup");
     }
   }
 }

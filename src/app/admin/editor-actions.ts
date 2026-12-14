@@ -43,28 +43,28 @@ export async function saveProject(input: unknown, id?: string, expected?: string
   const result = await client.rpc("save_portfolio_project",{payload,target:id ?? null,expected:expected ?? null});
   if (result.error) return {error:result.error.code === "P0001" ? "Проект изменился в другой вкладке. Обновите страницу." : "Не удалось сохранить. Проверьте уникальность адреса и заполненность полей."};
   updateTag("portfolio");
-  revalidatePath("/admin/projects");
-  redirect(`/admin/projects/${result.data}?saved=1`);
+  revalidatePath("/studio/projects");
+  redirect(`/studio/projects/${result.data}?saved=1`);
 }
 
 export async function deleteProject(id: string, expected: string, form: FormData) {
   const client = await checkMutation();
   if (!z.uuid().safeParse(id).success || form.get("confirmation") !== "delete") return;
   const result = await client.from("projects").delete().eq("id",id).eq("updated_at",expected).select("id").maybeSingle();
-  if (result.error || !result.data) redirect(`/admin/projects/${id}?conflict=1`);
+  if (result.error || !result.data) redirect(`/studio/projects/${id}?conflict=1`);
   updateTag("portfolio");
-  revalidatePath("/admin/projects");
-  redirect("/admin/projects");
+  revalidatePath("/studio/projects");
+  redirect("/studio/projects");
 }
 
 export async function addCategory(form: FormData) {
   const client = await checkMutation();
   const parsed = z.object({slug,name:z.string().trim().min(1).max(100), ro:z.string().trim().max(100).optional(), en:z.string().trim().max(100).optional(), ru:z.string().trim().max(100).optional()}).safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect("/admin/projects?category=invalid");
+  if (!parsed.success) redirect("/studio/projects?category=invalid");
   const {slug:categorySlug,name,...translations} = parsed.data;
   const localized_names = Object.fromEntries(Object.entries(translations).filter(([,value])=>value));
   const {error} = await client.from("categories").insert({slug:categorySlug,name,localized_names});
-  if (error) redirect("/admin/projects?category=invalid");
+  if (error) redirect("/studio/projects?category=invalid");
   updateTag("portfolio");
-  revalidatePath("/admin/projects");
+  revalidatePath("/studio/projects");
 }

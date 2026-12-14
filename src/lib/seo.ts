@@ -7,6 +7,7 @@ import { readPageText, readSettings } from "@/content/database";
 import { mediaUrl, safeUrl } from "./urls";
 
 export function siteOrigin() {
+  if (process.env.VERCEL_ENV === "preview") return null;
   const url=safeUrl(process.env.SITE_URL);
   return url ? new URL(url).origin : null;
 }

@@ -13,7 +13,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 type Choice = {id:string; name:string};
-const integer = (value: string) => value === "" ? null : Number(value);
+const optionalYear = (value: string | number | null | undefined) =>
+  value == null || value === "" ? null : Number(value);
 const textLines = (value: string | string[]) => Array.isArray(value) ? value : value.split("\n").map(s => s.trim()).filter(Boolean);
 const specifications = (value: string | Record<string,string>) => typeof value === "string" ? Object.fromEntries(textLines(value).map(line => {
   const [key,...rest] = line.split("=");
@@ -39,7 +40,7 @@ export function ProjectEditor({initial, categories, assets, id, expected}: {init
         <label className="field">Тип<select {...register("project_type")}>{types.map(value=><option key={value}>{value}</option>)}</select></label>
         <label className="field">Статус разработки<select {...register("lifecycle")}>{lifecycles.map(value=><option key={value}>{value}</option>)}</select></label>
         <label className="field">Публикация<select {...register("publication_status")}><option value="draft">Черновик</option><option value="published">Опубликован</option></select></label>
-        <label className="field">Год<Input type="number" {...register("year",{setValueAs:integer})} min={1900} max={2200} /></label>
+        <label className="field">Год<Input type="number" {...register("year",{setValueAs:optionalYear})} min={1900} max={2200} /></label>
         <label className="field">Порядок<Input type="number" {...register("position",{valueAsNumber:true})} min={0} required /></label>
         <label className="field">Открытый код<select defaultValue={String(initial.open_source)} onChange={event => setValue("open_source",event.target.value === "null" ? null : event.target.value === "true")}><option value="null">Не указано</option><option value="true">Да</option><option value="false">Нет</option></select></label>
         <label className="inline-check"><input type="checkbox" {...register("featured")} /> Избранный</label>
@@ -68,7 +69,7 @@ export function ProjectEditor({initial, categories, assets, id, expected}: {init
           {([[ "linkLabels", "Подписи ссылок (тип=подпись)" ], ["mediaAlt", "Alt / заголовки видео (ID медиа=текст)"], ["mediaCaptions", "Подписи изображений / описания видео (ID медиа=текст)"], ["releaseNotes","Примечания к релизам (версия=текст)"]] as const).map(([key,label]) =>
             <label className="field" key={key}>{label}<Textarea defaultValue={Object.entries(field.localized?.[key] ?? {}).map(([k,v]) => k+"="+v).join("\n")} onChange={event => setValue(`translations.${index}.localized.${key}`,specifications(event.target.value))} /></label>
           )}
-          {id && <Link className="site-button secondary" href={`/admin/projects/${id}/preview?locale=${field.locale}`}>Предпросмотр сохранённого перевода</Link>}
+          {id && <Link className="site-button secondary" href={`/studio/projects/${id}/preview?locale=${field.locale}`}>Предпросмотр сохранённого перевода</Link>}
         </div>)}
       </fieldset>
       <fieldset><legend>Ссылки</legend>
@@ -87,12 +88,12 @@ export function ProjectEditor({initial, categories, assets, id, expected}: {init
           <label className="inline-check"><input type="checkbox" {...register(`media.${index}.cover`)} />Обложка</label>
           <div className="actions"><Button type="button" variant="outline" disabled={index === 0} onClick={()=>media.move(index,index-1)}>Выше</Button><Button type="button" variant="outline" disabled={index === media.fields.length-1} onClick={()=>media.move(index,index+1)}>Ниже</Button><Button type="button" variant="outline" onClick={()=>media.remove(index)}>Убрать</Button></div>
         </div>)}
-        <div className="actions"><Button type="button" variant="outline" disabled={!assets.length || media.fields.length >= 13} onClick={()=>media.append({id:"",cover:false})}>Добавить файл</Button><Link className="site-button secondary" href="/admin/media">Медиатека</Link></div>
+        <div className="actions"><Button type="button" variant="outline" disabled={!assets.length || media.fields.length >= 13} onClick={()=>media.append({id:"",cover:false})}>Добавить файл</Button><Link className="site-button secondary" href="/studio/media">Медиатека</Link></div>
       </fieldset>
       {error && <p className="form-error" role="alert">{error}</p>}
       <Button type="submit" disabled={formState.isSubmitting}>{formState.isSubmitting ? "Сохранение…" : "Сохранить"}</Button>
     </form>
-    {id && expected && <div className="actions"><Link className="site-button secondary" href={`/admin/projects/${id}/preview`}>Предпросмотр</Link>
+    {id && expected && <div className="actions"><Link className="site-button secondary" href={`/studio/projects/${id}/preview`}>Предпросмотр</Link>
       <Dialog><DialogTrigger render={<Button variant="destructive" />}>Удалить</DialogTrigger><DialogContent>
         <DialogTitle>Удалить проект?</DialogTitle><DialogDescription>Проект, переводы и связанные релизы будут удалены.</DialogDescription>
         <form action={deleteProject.bind(null,id,expected)}><input type="hidden" name="confirmation" value="delete"/><Button type="submit" variant="destructive">Подтвердить удаление</Button></form>

@@ -6,6 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 let storage: { client: S3Client; bucket: string } | undefined;
 
 export function r2() {
+  if (process.env.VERCEL_ENV==="preview" && process.env.R2_BUCKET_NAME!=="portfolio-files-test") throw new Error("Preview storage unavailable");
+  if (process.env.VERCEL_ENV === "production" && process.env.R2_BUCKET_NAME !== "portfolio-files") throw new Error("Production storage unavailable");
   if (storage) return storage;
   const { R2_ACCOUNT_ID, R2_ENDPOINT, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_URL, SITE_URL } = process.env;
   if (!R2_BUCKET_NAME || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !(R2_ENDPOINT || R2_ACCOUNT_ID)) {

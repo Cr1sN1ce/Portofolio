@@ -22,7 +22,7 @@ export default async function Admin({searchParams}:PageProps<"/admin">) {
     <ul>{audit.data.map(row => <li key={row.id}><time dateTime={row.created_at}>{new Intl.DateTimeFormat("ru", {dateStyle:"short",timeStyle:"short",timeZone:"Europe/Chisinau"}).format(new Date(row.created_at))}</time> · {row.entity} · {row.operation}</li>)}</ul>
     <h2>Входящие сообщения</h2>
     <nav className="actions" aria-label="Статус сообщений">
-      {Object.entries(inboxLabels).map(([key,label]) => <Link className="site-button secondary" aria-current={key === status ? "page" : undefined} key={key} href={`/admin?inbox=${key}`}>{label}</Link>)}
+      {Object.entries(inboxLabels).map(([key,label]) => <Link className="site-button secondary" aria-current={key === status ? "page" : undefined} key={key} href={`/studio?inbox=${key}`}>{label}</Link>)}
     </nav>
     {query.inboxError && <p role="alert">Изменение сообщения не сохранено.</p>}
     {!inbox.data.length && <p>Входящих сообщений пока нет.</p>}

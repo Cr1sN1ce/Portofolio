@@ -12,7 +12,10 @@ export function isPublicProjectKey(key: string) {
 
 export function supabaseConfig() {
   if (process.env.PORTFOLIO_MODE === "demo") return null;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const preview=process.env.VERCEL_ENV==="preview";
+  const url=preview?process.env.PREVIEW_SUPABASE_URL:process.env.SUPABASE_URL;
+  if (preview && (url !== "https://uggozkzubhavsoarpdik.supabase.co" || url === process.env.SUPABASE_URL)) return null;
+  if (process.env.VERCEL_ENV === "production" && url !== "https://jkikuawzwmkkpbgmsjlx.supabase.co") return null;
+  const key=preview?process.env.PREVIEW_SUPABASE_PUBLISHABLE_KEY:process.env.SUPABASE_PUBLISHABLE_KEY;
   return url && key && isPublicProjectKey(key) ? {url, key} : null;
 }

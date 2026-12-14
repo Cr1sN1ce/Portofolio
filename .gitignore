@@ -47,3 +47,4 @@ next-env.d.ts
 # Supabase CLI metadata and local connection state
 /supabase/.temp/
 /supabase/.branches/
+!.env.r2.test.example

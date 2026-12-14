@@ -1,9 +1,10 @@
+import {ownerId as configuredOwner} from "./identity";
 import { redirect } from "next/navigation";
 import { sessionClient } from "./session";
 
 export async function ownerSession(writable = false) {
   const client = await sessionClient(writable);
-  const ownerId = process.env.PORTFOLIO_OWNER_ID;
+  const ownerId = configuredOwner();
   if (!client || !ownerId) return null;
   const {data} = await client.auth.getClaims();
   if (data?.claims.sub !== ownerId) return null;
@@ -12,10 +13,10 @@ export async function ownerSession(writable = false) {
 
 export async function requireOwner(writable = false) {
   const session = await ownerSession(writable);
-  if (!session) redirect("/admin/login");
-  if (session.aal !== "aal2") redirect("/admin/mfa");
+  if (!session) redirect("/");
+  if (session.aal !== "aal2") redirect("/studio/mfa");
   const {data} = await session.client.rpc("is_portfolio_owner");
-  if (data !== true) redirect("/admin/login?error=permissions");
+  if (data !== true) redirect("/");
   return session.client;
 }
 

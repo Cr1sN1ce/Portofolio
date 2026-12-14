@@ -7,7 +7,7 @@ type Row = {id:string; title:string; slug:string; publication_status:string; pos
 const features = tableFeatures({});
 const helper = createColumnHelper<typeof features,Row>();
 const columns = helper.columns([
-  helper.accessor("title",{header:"Проект",cell:info => <Link href={`/admin/projects/${info.row.original.id}`}>{info.getValue()}</Link>}),
+  helper.accessor("title",{header:"Проект",cell:info => <Link href={`/studio/projects/${info.row.original.id}`}>{info.getValue()}</Link>}),
   helper.accessor("slug",{header:"Адрес"}),
   helper.accessor("publication_status",{header:"Публикация",cell:info => info.getValue() === "published" ? "Опубликован" : "Черновик"}),
   helper.accessor("position",{header:"Порядок"}),

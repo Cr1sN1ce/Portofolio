@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3410";
+const baseURL = "http://localhost:3410";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -11,8 +11,8 @@ export default defineConfig({
   ],
   webServer: {
     command: process.env.PLAYWRIGHT_PRODUCTION === "1"
-      ? "npm run start -- --hostname 127.0.0.1 --port 3410"
-      : "npm run dev -- --hostname 127.0.0.1 --port 3410",
+      ? "npm run start -- --hostname localhost --port 3410"
+      : "npm run dev -- --hostname localhost --port 3410",
     url: baseURL,
     stdout: "ignore",
     stderr: "pipe",

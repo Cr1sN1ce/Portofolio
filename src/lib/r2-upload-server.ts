@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import {
   AbortMultipartUploadCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand,
 } from "@aws-sdk/client-s3";
@@ -69,4 +70,28 @@ export async function verifyR2Format(key: string, bytes: number, mime: string) {
   if (mime === "application/vnd.android.package-archive") return prefix.subarray(0, 4).toString("hex") === "504b0304";
   if (mime === "application/x-apple-diskimage") return bytes >= 512 && (await read(bytes - 512, 4)).toString() === "koly";
   return mime === "application/zip" && prefix.subarray(0, 4).toString("hex") === "504b0304";
+}
+
+export async function verifyR2Digest(key: string, bytes: number, expected: string) {
+  const {client, bucket} = r2();
+  const {Body} = await client.send(new GetObjectCommand({Bucket: bucket, Key: key}));
+  if (!Body) return false;
+  const reader = Body.transformToWebStream().getReader();
+  const hash = createHash("sha256");
+  let size = 0;
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > bytes) {
+        await reader.cancel();
+        return false;
+      }
+      hash.update(value);
+    }
+    return size === bytes && hash.digest("hex") === expected;
+  } finally {
+    reader.releaseLock();
+  }
 }

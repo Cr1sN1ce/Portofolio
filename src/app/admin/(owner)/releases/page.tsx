@@ -23,7 +23,7 @@ export default async function Releases({searchParams}:PageProps<"/admin/releases
   return <section className="admin-panel"><h1>Релизы</h1>
     {query.saved && <p role="status">Релиз сохранён.</p>}
     {query.failed && <p role="alert">Операция не выполнена.</p>}
-    <div className="actions"><Link className="site-button secondary" href="/admin/releases">Новый релиз</Link>{releases.data.map(release=><Link className="site-button secondary" key={release.id} href={`/admin/releases?id=${release.id}`}>{release.projects?.slug} · {release.version}</Link>)}</div>
+    <div className="actions"><Link className="site-button secondary" href="/studio/releases">Новый релиз</Link>{releases.data.map(release=><Link className="site-button secondary" key={release.id} href={`/studio/releases?id=${release.id}`}>{release.projects?.slug} · {release.version}</Link>)}</div>
     <details><summary>Загрузить установщик в Cloudflare R2</summary><MediaUpload kind="installer" /></details>
     <ReleaseEditor key={id ?? "new"} id={id} initial={initial} projects={projects.data.map(p=>({id:p.id,name:p.slug}))} installers={installers.data.map(a=>({id:a.id,name:a.file_name || a.alt || a.object_path || a.id}))} />
   </section>;

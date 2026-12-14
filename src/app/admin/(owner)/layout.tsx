@@ -8,7 +8,7 @@ const sections = [["","Обзор"],["/projects","Проекты"],["/media","М
 export default async function OwnerLayout({children}: {children:React.ReactNode}) {
   await requireOwner();
   return <><nav className="admin-nav" aria-label="Панель управления">
-    {sections.map(([url,title]) => <Link className="site-button secondary" key={url} href={`/admin${url}`}>{title}</Link>)}
+    {sections.map(([url,title]) => <Link className="site-button secondary" key={url} href={`/studio${url}`}>{title}</Link>)}
     <form action={logout}><Button type="submit" variant="outline">Выйти</Button></form>
   </nav>{children}</>;
 }

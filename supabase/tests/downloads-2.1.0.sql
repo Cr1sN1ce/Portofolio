@@ -36,6 +36,15 @@ do $$ begin
 end $$;
 select set_config('request.jwt.claims','{"sub":"d0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}',true);
 do $$ begin
+  -- An AAL2 owner still cannot link a document with incomplete metadata.
+  insert into public.media_assets(id,kind,object_path,mime,bytes)
+    values ('d0000000-0000-4000-8000-000000000008','document','acceptance/incomplete.pdf','application/pdf',250);
+  begin
+    update public.cv_documents set media_asset_id='d0000000-0000-4000-8000-000000000008' where title='Acceptance CV';
+    raise exception 'CV accepted incomplete media';
+  exception when insufficient_privilege then
+    null;
+  end;
   update public.cv_documents set publication_status='published',is_default=true where title='Acceptance CV';
   if not found then raise exception 'Owner with AAL2 could not publish'; end if;
   update public.project_releases set publication_status='published' where id='d0000000-0000-4000-8000-000000000006';

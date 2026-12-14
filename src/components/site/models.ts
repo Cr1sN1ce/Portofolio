@@ -215,9 +215,9 @@ function laptops(root:T.Group,wake:()=>void):Frame {
       p.x=move(p.x,step?(focus?0:side*8):(i?1.91:-2.43));
       p.y=move(p.y,step?(focus?-1:0):i?-1.85:1.49);
       p.z=move(p.z,step?(focus?0:-3):i?0:-4.2);
-      laptop.scale.setScalar(move(laptop.scale.x,step?(focus?1.36:.44):(i?.84:.92)));
+      laptop.scale.setScalar(move(laptop.scale.x,step?(focus?1.36:.44):(i ? 0.84 : 0.92)));
       laptop.rotation.order="YXZ";
-      laptop.rotation.x=move(laptop.rotation.x,focus?.245:.37);
+      laptop.rotation.x=move(laptop.rotation.x,focus ? 0.245 : 0.37);
       laptop.rotation.y=move(laptop.rotation.y,focus?0:-side*.32);
       lid.rotation.x=move(lid.rotation.x,step&&!focus?1.44:-.205);
     }

@@ -4,14 +4,14 @@ import { partLength, partSize, uploadLimit } from "@/lib/media-upload";
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(), storageAdmin: vi.fn(), queryResult: vi.fn(), rpc: vi.fn(), send: vi.fn(),
-  objectSize: vi.fn(), verifyFormat: vi.fn(), abort: vi.fn(), remove: vi.fn(), flush: vi.fn(),
+  objectSize: vi.fn(), verifyDigest: vi.fn(), verifyFormat: vi.fn(), abort: vi.fn(), remove: vi.fn(), flush: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({revalidatePath: vi.fn(), updateTag: vi.fn()}));
 vi.mock("@/lib/supabase/owner", () => ({checkMutation: mocks.auth, requireOwner: mocks.auth}));
 vi.mock("@/lib/supabase/storage-admin", () => ({storageAdmin: mocks.storageAdmin}));
 vi.mock("@/lib/r2-upload-server", () => ({
-  objectSize: mocks.objectSize, verifyR2Format: mocks.verifyFormat, flushR2Deletions: mocks.flush,
+  objectSize: mocks.objectSize, verifyR2Digest: mocks.verifyDigest, verifyR2Format: mocks.verifyFormat, flushR2Deletions: mocks.flush,
   abortUpload: mocks.abort, deleteObject: mocks.remove, missing: () => false,
 }));
 
@@ -89,6 +89,7 @@ it.each([1, 50, 100, 199, 200])("finishes %i MiB only after checking R2 lengths 
     }));
     mocks.queryResult.mockResolvedValue(ticket(bytes));
     mocks.objectSize.mockResolvedValueOnce(null).mockResolvedValueOnce(bytes);
+    mocks.verifyDigest.mockResolvedValue(true);
     mocks.verifyFormat.mockResolvedValue(true);
     mocks.send.mockResolvedValueOnce({Parts}).mockResolvedValueOnce({});
     mocks.rpc.mockResolvedValue({data:id});
@@ -104,4 +105,13 @@ it.each([1, 50, 100, 199, 200])("finishes %i MiB only after checking R2 lengths 
   } finally {
     send.mockRestore();
   }
+});
+
+it("rejects a completed object whose digest differs before publishing metadata", async () => {
+  mocks.queryResult.mockResolvedValue(ticket(1));
+  mocks.objectSize.mockResolvedValue(1);
+  mocks.verifyFormat.mockResolvedValue(true);
+  mocks.verifyDigest.mockResolvedValue(false);
+  expect(await finalizeMediaUpload(id)).toHaveProperty("error");
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });
