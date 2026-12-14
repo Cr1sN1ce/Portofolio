@@ -1,5 +1,7 @@
 "use server";
 
+import { removeAsset } from "@/lib/delete-media";
+
 import { randomUUID } from "node:crypto";
 import {
   CompleteMultipartUploadCommand, CreateMultipartUploadCommand, ListPartsCommand, UploadPartCommand,
@@ -217,19 +219,8 @@ export async function registerExternalMedia(form: FormData) {
 export async function deleteMedia(id: string) {
   const client = await checkMutation();
   if (!z.uuid().safeParse(id).success) redirect("/studio/media?error=delete");
-  const result = await client.from("media_assets").delete().eq("id",id).select("object_path,provider").maybeSingle();
-  if (result.error || !result.data) redirect("/studio/media?error=used");
+  const issue = await removeAsset(client,id);
   updateTag("portfolio");
   revalidatePath("/studio/media");
-  if (result.data.provider === "supabase" && result.data.object_path) {
-    const cleanup = await client.storage.from("portfolio").remove([result.data.object_path]);
-    if (cleanup.error) redirect("/studio/media?error=legacy-cleanup");
-  }
-  if (result.data.provider === "cloudflare_r2" && result.data.object_path) {
-    try {
-      await flushR2Deletions(result.data.object_path);
-    } catch {
-      redirect("/studio/media?error=cleanup");
-    }
-  }
+  if (issue) redirect("/studio/media?error=" + issue);
 }

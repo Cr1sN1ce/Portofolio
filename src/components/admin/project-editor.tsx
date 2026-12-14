@@ -1,5 +1,6 @@
 "use client";
 
+import { ProjectGallery, type GalleryAsset } from "./project-gallery";
 import Link from "next/link";
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -21,18 +22,21 @@ const specifications = (value: string | Record<string,string>) => typeof value =
   return [key.trim(),rest.join("=").trim()];
 })) : value;
 
-export function ProjectEditor({initial, categories, assets, id, expected}: {initial:ProjectInput; categories:Choice[]; assets:Choice[]; id?:string; expected?:string}) {
+export function ProjectEditor({initial, categories, assets, id, expected}: {initial:ProjectInput; categories:Choice[]; assets:GalleryAsset[]; id?:string; expected?:string}) {
   const {register,control,handleSubmit,formState,setValue} = useForm<ProjectInput>({defaultValues:initial,resolver:zodResolver(projectInput)});
   const translations = useFieldArray({control,name:"translations"});
   const links = useFieldArray({control,name:"links"});
-  const media = useFieldArray({control,name:"media"});
+  const media = useWatch({control,name:"media"});
+  const [removed,setRemoved] = useState<GalleryAsset[]>([]);
+  const [uploading,setUploading] = useState(false);
   const [error,setError] = useState("");
   const [activeLocale,setActiveLocale] = useState<(typeof locales)[number]>(initial.translations[0]?.locale ?? "ro");
   const translationValues = useWatch({control,name:"translations"});
   return <>
     <form className="admin-form" onSubmit={handleSubmit(async values => {
+      if (uploading) return;
       setError("");
-      const result = await saveProject(values,id,expected);
+      const result = await saveProject(values,id,expected,removed.map(a => a.id));
       if (result?.error) setError(result.error);
     }, errors => setError("Проверьте поля: " + Object.keys(errors).join(", ")))}>
       <div className="admin-grid">
@@ -81,22 +85,15 @@ export function ProjectEditor({initial, categories, assets, id, expected}: {init
         </div>)}
         <Button type="button" variant="outline" onClick={()=>links.append({kind:"website",label:"",url:""})}>Добавить ссылку</Button>
       </fieldset>
-      <fieldset><legend>Галерея</legend>
-        <p>Для публикации нового проекта нужны 3-10 изображений и 1-3 видео.</p>
-        {media.fields.map((field,index)=><div className="admin-grid admin-editor-row" key={field.id}>
-          <label className="field">Файл<select {...register(`media.${index}.id`)} required><option value="">Выберите файл</option>{assets.map(asset=><option value={asset.id} key={asset.id}>{asset.name}</option>)}</select></label>
-          <label className="inline-check"><input type="checkbox" {...register(`media.${index}.cover`)} />Обложка</label>
-          <div className="actions"><Button type="button" variant="outline" disabled={index === 0} onClick={()=>media.move(index,index-1)}>Выше</Button><Button type="button" variant="outline" disabled={index === media.fields.length-1} onClick={()=>media.move(index,index+1)}>Ниже</Button><Button type="button" variant="outline" onClick={()=>media.remove(index)}>Убрать</Button></div>
-        </div>)}
-        <div className="actions"><Button type="button" variant="outline" disabled={!assets.length || media.fields.length >= 13} onClick={()=>media.append({id:"",cover:false})}>Добавить файл</Button><Link className="site-button secondary" href="/studio/media">Медиатека</Link></div>
-      </fieldset>
+      <ProjectGallery assets={assets} items={media} change={items => setValue("media",items,{shouldDirty:true})}
+        removed={removed} setRemoved={setRemoved} uploading={uploading} setUploading={setUploading} saving={formState.isSubmitting} />
       {error && <p className="form-error" role="alert">{error}</p>}
-      <Button type="submit" disabled={formState.isSubmitting}>{formState.isSubmitting ? "Сохранение…" : "Сохранить"}</Button>
+      <Button type="submit" disabled={formState.isSubmitting || uploading}>{formState.isSubmitting ? "Сохранение…" : "Сохранить"}</Button>
     </form>
     {id && expected && <div className="actions"><Link className="site-button secondary" href={`/studio/projects/${id}/preview`}>Предпросмотр</Link>
       <Dialog><DialogTrigger render={<Button variant="destructive" />}>Удалить</DialogTrigger><DialogContent>
         <DialogTitle>Удалить проект?</DialogTitle><DialogDescription>Проект, переводы и связанные релизы будут удалены.</DialogDescription>
-        <form action={deleteProject.bind(null,id,expected)}><input type="hidden" name="confirmation" value="delete"/><Button type="submit" variant="destructive">Подтвердить удаление</Button></form>
+        <form action={deleteProject.bind(null,id,expected)}><input type="hidden" name="confirmation" value="delete"/><Button type="submit" disabled={uploading || formState.isSubmitting} variant="destructive">Подтвердить удаление</Button></form>
       </DialogContent></Dialog>
     </div>}
   </>;

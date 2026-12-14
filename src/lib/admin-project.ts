@@ -1,3 +1,5 @@
+import { assetUrl } from "@/content/database";
+import { assetHref } from "@/lib/urls";
 import { z } from "zod";
 import { requireOwner } from "@/lib/supabase/owner";
 import { projectInput, type ProjectInput } from "@/lib/admin-schema";
@@ -14,7 +16,7 @@ export async function projectEditorData(id?: string) {
   if (id && !z.uuid().safeParse(id).success) return null;
   const [categories, assets, project] = await Promise.all([
     client.from("categories").select("id,name").order("name"),
-    client.from("media_assets").select("id,kind,alt,object_path,url").in("kind",["image","video"]).order("created_at",{ascending:false}),
+    client.from("media_assets").select("id,kind,alt,file_name,object_path,url").in("kind",["image","video"]).order("created_at",{ascending:false}),
     id ? client.from("projects").select("*,project_translations(*),project_categories(category_id),project_technologies(position,technologies(name)),project_links(kind,label,url,position),project_media(asset_id,position,cover)").eq("id",id).maybeSingle() : Promise.resolve({data:null,error:null}),
   ]);
   if (categories.error || assets.error || project.error) throw new Error("Не удалось загрузить редактор");
@@ -30,7 +32,11 @@ export async function projectEditorData(id?: string) {
   }) : emptyProject;
   return {
     categories:categories.data,
-    assets:assets.data.map(asset=>({id:asset.id,name:`${asset.kind} · ${asset.alt || asset.object_path || asset.url} · ${asset.id}`})),
+    assets: assets.data.map(asset => ({
+      id: asset.id, kind: asset.kind as "image" | "video",
+      name: asset.file_name || asset.alt || asset.url || asset.object_path || asset.id,
+      src: assetHref(assetUrl(asset), true),
+    })),
     initial,
     expected:row?.updated_at as string | undefined,
   };

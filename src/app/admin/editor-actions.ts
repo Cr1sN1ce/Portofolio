@@ -1,5 +1,7 @@
 "use server";
 
+import { removeAsset } from "@/lib/delete-media";
+
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -7,12 +9,17 @@ import { checkMutation } from "@/lib/supabase/owner";
 import { completeTranslation } from "@/lib/project-localization";
 import { projectInput, slug } from "@/lib/admin-schema";
 
-export async function saveProject(input: unknown, id?: string, expected?: string) {
+export async function saveProject(input: unknown, id?: string, expected?: string, removeIds: unknown = []) {
   const client = await checkMutation();
   const parsed = projectInput.safeParse(input);
   if (!parsed.success) return {error:parsed.error.issues.map(issue => issue.path.join(".") + " · " + issue.message).slice(0,5).join("\n")};
   if (id && (!z.uuid().safeParse(id).success || !expected || !z.iso.datetime({offset:true}).safeParse(expected).success)) return {error:"Версия проекта не распознана"};
   const payload = parsed.data;
+  const removals = z.array(z.uuid()).max(13).safeParse(removeIds);
+  if (!removals.success || new Set(removals.data).size !== removals.data.length ||
+      payload.media.some(item => removals.data.includes(item.id))) {
+    return {error:"Проверьте список удаляемых файлов галереи."};
+  }
   const [assets, existing] = await Promise.all([
     payload.media.length
       ? client.from("media_assets").select("id,kind").in("id", payload.media.map(item => item.id))
@@ -42,9 +49,16 @@ export async function saveProject(input: unknown, id?: string, expected?: string
   }
   const result = await client.rpc("save_portfolio_project",{payload,target:id ?? null,expected:expected ?? null});
   if (result.error) return {error:result.error.code === "P0001" ? "Проект изменился в другой вкладке. Обновите страницу." : "Не удалось сохранить. Проверьте уникальность адреса и заполненность полей."};
+  const issues = new Set<string>();
+  for (const assetId of removals.data) {
+    const issue = await removeAsset(client,assetId,true).catch(() => "delete");
+    if (issue) issues.add(issue);
+  }
+  if (removals.data.length) revalidatePath("/studio/media");
+  const warning = issues.size ? "&gallery=" + [...issues].join(",") : "";
   updateTag("portfolio");
   revalidatePath("/studio/projects");
-  redirect(`/studio/projects/${result.data}?saved=1`);
+  redirect(`/studio/projects/${result.data}?saved=1${warning}`);
 }
 
 export async function deleteProject(id: string, expected: string, form: FormData) {

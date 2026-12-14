@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useRouter } from "next/navigation";
-import { discardMediaUpload, finalizeMediaUpload, prepareMediaUpload, signMediaPart } from "@/app/admin/media-actions";
+import { discardMediaUpload } from "@/app/admin/media-actions";
 import { uploadLimit, uploadType } from "@/lib/media-upload";
-import { fingerprint, uploadParts } from "@/lib/r2-upload-browser";
+import { transferMedia, type Transfer } from "@/lib/media-transfer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -20,7 +20,7 @@ export function MediaUpload({kind, replacement, cvOnly, onUploaded}: {kind?: Med
   const [finalizing, setFinalizing] = useState(false);
   const [transfer, setTransfer] = useState({bytes: 0, speed: 0});
   const [locked, setLocked] = useState(false);
-  const operation = useRef<{id: string; fingerprint?: Awaited<ReturnType<typeof fingerprint>>; completed: Set<number>}>(null);
+  const operation = useRef<Transfer>(null);
   const active = useRef<AbortController>(null);
   const [cancelRequested, setCancelRequested] = useState(false);
   const router = useRouter();
@@ -63,35 +63,10 @@ export function MediaUpload({kind, replacement, cvOnly, onUploaded}: {kind?: Med
     const current = operation.current ??= {id: crypto.randomUUID(), completed: new Set()};
     try {
       setStatus("Подготовка загрузки…");
-      current.fingerprint ??= await fingerprint(file, controller.signal);
-      const result = await prepareMediaUpload({
-        id: current.id, name: file.name, bytes: file.size, digest: current.fingerprint.digest, replacement,
-        alt: form.get("alt") ?? "", poster: form.get("poster") ?? "",
+      const assetId = await transferMedia(file, current, controller, {
+        alt: String(form.get("alt") ?? ""), poster: String(form.get("poster") ?? ""), replacement,
+        setStatus, setTransfer, onFinalizing: () => setFinalizing(true),
       });
-      controller.signal.throwIfAborted();
-      if ("error" in result) throw new Error(result.error);
-      let assetId = result.assetId;
-      if (!assetId) {
-        if (!result.uploadId) throw new Error("Не удалось подготовить загрузку.");
-        setStatus("Передача в Cloudflare R2…");
-        const started = performance.now();
-        let initial: number | undefined;
-        await uploadParts(file, current.fingerprint.checksums, current.completed, controller.signal, async (part, checksum) => {
-          const signed = await signMediaPart(current.id, part, checksum);
-          if (!signed.url) throw new Error(signed.error);
-          return signed.url;
-        }, bytes => {
-          initial ??= bytes;
-          const seconds = Math.max(0.1, (performance.now() - started) / 1000);
-          setTransfer({bytes, speed: Math.max(0, bytes - initial) / seconds});
-        });
-        controller.signal.throwIfAborted();
-        setFinalizing(true);
-        setStatus("Проверка файла…");
-        const completed = await finalizeMediaUpload(current.id);
-        if (!completed.assetId) throw new Error(completed.error);
-        assetId = completed.assetId;
-      }
       reset();
       onUploaded?.(assetId);
       setStatus(replacement ? "Файл заменён." : kind === "image" && onUploaded
