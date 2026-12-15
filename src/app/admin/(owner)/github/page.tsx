@@ -34,7 +34,7 @@ export default async function Github({ searchParams }: PageProps<"/admin/github"
               {repo ? (
                 <form action={syncGithub}>
                   <input type="hidden" name="id" value={p.id} />
-                  <Button variant="outline">
+                  <Button type="submit" variant="outline">
                     {tr("m81")} {repo}
                   </Button>
                 </form>

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { it, expect, vi } from "vitest";
 import { repository, channel, validLink, releaseText } from "@/lib/studio-links";
 import { uploadType } from "@/lib/media-upload";
@@ -73,3 +74,14 @@ it("does not accept cross-origin counters or client download events", async () =
     expect(response.status).toBe(kind === "view" ? 204 : 400);
   }
 });
+
+it.each(["activity", "github", "media", "notifications", "telegram", "updates"])(
+  "requires explicit form button types on the %s server page",
+  (page) => {
+    // Base UI defaults to type="button", which silently disables native submit.
+    const source = readFileSync("src/app/admin/(owner)/" + page + "/page.tsx", "utf8");
+    const buttons = source.match(/<Button\b[^>]*>/g) ?? [];
+    expect(buttons.some((tag) => tag.includes('type="submit"'))).toBe(true);
+    for (const tag of buttons) expect(tag).toMatch(/\btype="(?:button|submit|reset)"/);
+  },
+);

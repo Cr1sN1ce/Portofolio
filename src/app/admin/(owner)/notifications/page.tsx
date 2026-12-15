@@ -29,7 +29,7 @@ export default async function Alerts({ searchParams }: PageProps<"/admin/notific
         <Link href="/studio/notifications?unread=1">{tr("m126")}</Link>
         <Link href="/studio#inbox">{tr("m127")}</Link>
         <form action={readAlerts}>
-          <Button name="mark" value="all">
+          <Button type="submit" name="mark" value="all">
             {tr("m128")}
           </Button>
         </form>
@@ -63,7 +63,7 @@ export default async function Alerts({ searchParams }: PageProps<"/admin/notific
           </Link>
           {!a.seen && (
             <form action={readAlerts}>
-              <Button variant="outline" name="mark" value={a.id}>
+              <Button type="submit" variant="outline" name="mark" value={a.id}>
                 {tr("m23")}
               </Button>
             </form>

@@ -53,7 +53,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/activity"
           defaultValue={term}
           maxLength={64}
         />
-        <Button>{tr("auditFind")}</Button>
+        <Button type="submit">{tr("auditFind")}</Button>
         <Link href="/studio/activity">{tr("auditClear")}</Link>
       </form>
       {error && <p role="alert">{tr("unavailable")}</p>}

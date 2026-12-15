@@ -72,7 +72,7 @@ export default async function Telegram({ searchParams }: PageProps<"/admin/teleg
                 <label>
                   <input type="checkbox" required name="confirmation" value="send" /> {tr("m193")} {chat}
                 </label>
-                <Button>{tr("m194")}</Button>
+                <Button type="submit">{tr("m194")}</Button>
               </form>
             )}
             {r.studio_delivery.map((d) => (

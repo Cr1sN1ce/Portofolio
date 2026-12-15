@@ -92,14 +92,14 @@ export default async function Media({ searchParams }: PageProps<"/admin/media">)
           <option value="list">{tr("list")}</option>
           <option value="grid">{tr("grid")}</option>
         </select>
-        <Button>{tr("m90")}</Button>
+        <Button type="submit">{tr("m90")}</Button>
         {page > 0 && (
-          <Button name="page" value={page - 1}>
+          <Button type="submit" name="page" value={page - 1}>
             {tr("m39")}
           </Button>
         )}
         {data.length === 20 && (
-          <Button name="page" value={page + 1}>
+          <Button type="submit" name="page" value={page + 1}>
             {tr("m40")}
           </Button>
         )}

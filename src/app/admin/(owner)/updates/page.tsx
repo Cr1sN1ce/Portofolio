@@ -51,7 +51,7 @@ export default async function Updates({ searchParams }: PageProps<"/admin/update
               <option value="published">{tr("m202")}</option>
               <option value="archived">{tr("m2")}</option>
             </select>
-            <Button>{tr("m74")}</Button>
+            <Button type="submit">{tr("m74")}</Button>
           </form>
         </details>
       ))}
