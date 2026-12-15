@@ -19,7 +19,15 @@ type Row = {
   count: number;
   platforms: string;
 };
-export function ProjectTable({ data }: { data: Row[] }) {
+export function ProjectTable({
+  data,
+  categories,
+  grid,
+}: {
+  grid: boolean;
+  data: Row[];
+  categories: { id: string; name: string }[];
+}) {
   const tr = useTranslations("forms");
 
   const [term, search] = useState(""),
@@ -28,6 +36,9 @@ export function ProjectTable({ data }: { data: Row[] }) {
     [page, go] = useState(0),
     [result, report] = useState(""),
     [busy, pending] = useState(false);
+  const [category, setCategory] = useState(categories[0]?.id ?? ""),
+    [tech, setTech] = useState(""),
+    [life, setLife] = useState("active");
   const router = useRouter();
   const status = (p: Row) =>
     p.lifecycle === "archived" ? tr("m2") : p.publication_status === "published" ? tr("m265") : tr("m62");
@@ -36,14 +47,37 @@ export function ProjectTable({ data }: { data: Row[] }) {
       (!filter || status(p) === filter) &&
       [p.title, p.slug, p.category].join(" ").toLowerCase().includes(term.toLowerCase()),
   );
-  const entries = data.filter((p) => selected.includes(p.id));
-  async function apply(op: "archive" | "draft" | "order") {
-    if (!confirm(tr("m327") + entries.length + ")?")) return;
+  const entries = selected.flatMap((id) => data.filter((p) => p.id === id));
+  async function apply(
+    op:
+      | "archive"
+      | "draft"
+      | "order"
+      | "publish"
+      | "lifecycle"
+      | "techAdd"
+      | "techRemove"
+      | "categoryAdd"
+      | "categoryRemove",
+    value?: string,
+  ) {
+    if (
+      !confirm(
+        (op === "publish" ? tr("publishSelected") : op === "archive" ? tr("m25") : op) +
+          " · " +
+          tr("m327") +
+          entries.length +
+          ")?\n" +
+          entries.map((p) => p.slug).join(", "),
+      )
+    )
+      return;
     pending(true);
     try {
       const errors = await bulkProjects(
         entries.map(({ id, updated_at }) => ({ id, updated_at })),
         op,
+        value,
       );
       report(
         errors.length
@@ -106,6 +140,43 @@ export function ProjectTable({ data }: { data: Row[] }) {
           <Button disabled={busy} onClick={() => apply("order")}>
             {tr("m336")}
           </Button>
+          <Button disabled={busy} onClick={() => apply("publish")}>
+            {tr("publishSelected")}
+          </Button>
+          <select aria-label={tr("m264")} value={life} onChange={(e) => setLife(e.target.value)}>
+            {["planned", "active", "completed", "unknown"].map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </select>
+          <Button disabled={busy} onClick={() => apply("lifecycle", life)}>
+            {tr("m264")}
+          </Button>
+          <select aria-label={tr("m272")} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <Button disabled={busy || !category} onClick={() => apply("categoryAdd", category)}>
+            + {tr("m272")}
+          </Button>
+          <Button disabled={busy || !category} onClick={() => apply("categoryRemove", category)}>
+            − {tr("m272")}
+          </Button>
+          <input
+            aria-label={tr("m260")}
+            placeholder={tr("m260")}
+            value={tech}
+            maxLength={200}
+            onChange={(e) => setTech(e.target.value)}
+          />
+          <Button disabled={busy || !tech.trim()} onClick={() => apply("techAdd", tech)}>
+            + {tr("m260")}
+          </Button>
+          <Button disabled={busy || !tech.trim()} onClick={() => apply("techRemove", tech)}>
+            − {tr("m260")}
+          </Button>
           <a
             download="projects.json"
             href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(entries, null, 2))}
@@ -118,7 +189,7 @@ export function ProjectTable({ data }: { data: Row[] }) {
         {result}
       </p>
       <div className="table-scroll">
-        <table className="admin-table projects">
+        <table className={grid ? "admin-table projects media-grid" : "admin-table projects"}>
           <thead>
             <tr>
               {[tr("m338"), tr("m49"), tr("m339"), tr("m70"), tr("m340"), tr("m183"), tr("m341"), tr("m119")].map(
@@ -135,6 +206,7 @@ export function ProjectTable({ data }: { data: Row[] }) {
                   <input
                     type="checkbox"
                     aria-label={p.slug}
+                    disabled={busy || (!selected.includes(p.id) && selected.length >= 50)}
                     checked={selected.includes(p.id)}
                     onChange={(e) =>
                       select(e.target.checked ? [...selected, p.id] : selected.filter((id) => id !== p.id))

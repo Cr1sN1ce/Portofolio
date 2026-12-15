@@ -24,13 +24,38 @@ export function validLink(kind: string, value: string) {
     return url.origin === "https://github.com" && /^\/[\w-]+\/[\w.-]+\/releases\/?$/.test(url.pathname);
   return true;
 }
-export function releaseText(slug: string, version: string, track: string, notes: string, repo?: string) {
+export function releaseText(
+  slug: string,
+  version: string,
+  track: string,
+  notes: string,
+  repo?: string,
+  compact = false,
+  photo = false,
+) {
   return [
     slug + " · " + version + " (" + track + ")",
-    notes.slice(0, 2300),
+    !compact && notes.slice(0, photo ? 510 : 2300),
     "https://n1ce-portfolio.vercel.app/projects/" + encodeURIComponent(slug),
     repo && "https://github.com/" + repo,
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+export function telegramPhoto(
+  asset?: { id: string; kind: string; mime: string; bytes: number; object_path: string | null } | null,
+) {
+  if (
+    !asset ||
+    asset.kind !== "image" ||
+    !["image/jpeg", "image/png"].includes(asset.mime) ||
+    asset.bytes > 5_000_000 ||
+    !asset.object_path ||
+    !/^[a-f0-9-]{36}$/.test(asset.id)
+  )
+    return;
+  const name = asset.object_path.split("/").at(-1);
+  if (!name || !/^asset\.(png|jpg|jpeg)$/i.test(name)) return;
+  return "https://n1ce-portfolio.vercel.app/api/media/" + asset.id + "/" + name;
 }

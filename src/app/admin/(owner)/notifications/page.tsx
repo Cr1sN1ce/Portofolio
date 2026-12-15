@@ -10,7 +10,17 @@ export default async function Alerts({ searchParams }: PageProps<"/admin/notific
     q = await searchParams;
   let list = db.from("studio_alerts").select("*").order("created_at", { ascending: false }).limit(60);
   if (q.unread) list = list.eq("seen", false);
-  const { data } = await list;
+  const [{ data, error }, stats, projects, drafts] = await Promise.all([
+    list,
+    db.rpc("studio_stats"),
+    db.from("projects").select("id,slug,project_translations(locale,title)").order("slug"),
+    db.from("project_releases").select("id", { count: "exact", head: true }).eq("publication_status", "draft"),
+  ]);
+  const budget = Number(process.env.STORAGE_BUDGET_GIB);
+  const missing = projects.data?.filter((p) =>
+    ["ru", "en", "ro"].some((l) => !p.project_translations.some((t) => t.locale === l && t.title?.trim())),
+  );
+
   return (
     <section className="admin-panel">
       <h1>{tr("m124")}</h1>
@@ -24,7 +34,27 @@ export default async function Alerts({ searchParams }: PageProps<"/admin/notific
           </Button>
         </form>
       </div>
-      {!data?.length && <p>{tr("m129")}</p>}
+      {(error || stats.error || projects.error || drafts.error) && <p role="alert">{tr("unavailable")}</p>}
+      {!q.unread && (
+        <section className="sheet grid gap-2">
+          <h2>{tr("checksNow")}</h2>
+          <Link href="/studio/releases">
+            {tr("checkDraft")} · {drafts.count ?? "—"}
+          </Link>
+          <Link href="/studio/storage">
+            {tr("checkUploads")} · {stats.data?.expired ?? "—"}
+          </Link>
+          {budget > 0 && stats.data?.bytes >= budget * 1073741824 * 0.9 && (
+            <Link href="/studio/storage">{tr("checkLimit")}</Link>
+          )}
+          {missing?.map((p) => (
+            <Link key={p.id} href={"/studio/projects/" + p.id}>
+              {tr("checkLocales")} · {p.slug}
+            </Link>
+          ))}
+        </section>
+      )}
+      {!error && !data?.length && <p>{tr("m129")}</p>}
       {data?.map((a) => (
         <article key={a.id} className="sheet actions">
           <time>{a.created_at.slice(0, 16)}</time>

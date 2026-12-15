@@ -1,3 +1,4 @@
+import { changes } from "@/lib/studio-metrics";
 import { getFormText } from "@/app/admin/form-messages";
 import { requireOwner } from "@/lib/supabase/owner";
 import { projectInput } from "@/lib/admin-schema";
@@ -12,6 +13,7 @@ export default async function EditProject({ params, searchParams }: PageProps<"/
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const data = await projectEditorData(id);
   if (!data) notFound();
+  const current = data.initial;
   const client = await requireOwner();
   const versions = await client
     .from("studio_versions")
@@ -53,6 +55,34 @@ export default async function EditProject({ params, searchParams }: PageProps<"/
         </details>
       )}
       {query.version && <p role="alert">{tr("m209")}</p>}
+      {query.version && (
+        <section className="sheet">
+          {data.initial.media.some((x) => !data.assets.some((a) => a.id === x.id)) && (
+            <p role="alert">{tr("missingFiles")}</p>
+          )}
+          <table className="admin-table" style={{ tableLayout: "fixed", overflowWrap: "anywhere" }}>
+            <thead>
+              <tr>
+                <th>Δ</th>
+                <th>{tr("currentField")}</th>
+                <th>{tr("oldField")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {changes(current, data.initial).map((c) => (
+                <tr key={c.path}>
+                  <th>{c.path}</th>
+                  <td>{c.before}</td>
+                  <td>{c.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Link className="site-button secondary" href={"/studio/projects/" + id}>
+            {tr("m39")}
+          </Link>
+        </section>
+      )}
       <ProjectEditor
         startTab={query.tab === "7" ? 7 : 0}
         key={data.expected + ":" + query.version}

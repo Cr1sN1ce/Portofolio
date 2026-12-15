@@ -32,7 +32,7 @@ import {
   GitFork,
   Newspaper,
 } from "lucide-react";
-import { logout } from "@/app/admin/auth-actions";
+import { StudioLogout } from "./studio-logout";
 import { lookup } from "@/app/admin/lookup";
 const nav = [
   ["", LayoutDashboard, "workspace"],
@@ -53,7 +53,7 @@ const nav = [
   ["settings", Settings2],
   ["security", ShieldCheck],
 ] as const;
-type Pref = { theme: string; density: string; collapsed: boolean };
+type Pref = { theme: string; density: string; collapsed: boolean; view: string; days: string };
 export function Shell({
   children,
   env,
@@ -67,7 +67,8 @@ export function Shell({
   locale: string;
   unread: number;
 }) {
-  const t = useTranslations("studio"),
+  const tr = useTranslations("forms"),
+    t = useTranslations("studio"),
     router = useRouter(),
     path = usePathname();
   const [prefs, set] = useState(pref),
@@ -89,7 +90,7 @@ export function Shell({
     document.documentElement.dataset.density = p.density;
     document.cookie =
       "studioUi=" +
-      [p.theme, p.density, Number(p.collapsed), locale].join(".") +
+      [p.theme, p.density, Number(p.collapsed), locale, p.view, p.days].join(".") +
       "; Path=/; SameSite=Strict; Max-Age=31536000";
   }
   useEffect(() => {
@@ -149,10 +150,14 @@ export function Shell({
   );
   const actions = [
     ...nav.map(([key]) => ({ name: t(key || "home"), href: "/studio" + (key ? "/" + key : "") })),
+    { name: tr("m6"), href: "/studio/releases" },
     { name: t("new"), href: "/studio/projects/new" },
     { name: t("upload"), href: "/studio/media#upload" },
     { name: t("installer"), href: "/studio/releases?upload=1#upload" },
   ];
+  const commands = ["light", "dark", "auto", "out"].filter((key) =>
+    t(key).toLowerCase().includes(query.toLowerCase()),
+  );
   const matches = actions.filter((a) => a.name.toLowerCase().includes(query.toLowerCase())).concat(results);
   return (
     <div className={"workspace" + (prefs.collapsed ? " mini" : "")}>
@@ -211,7 +216,14 @@ export function Shell({
               onChange={(e) => {
                 document.cookie =
                   "studioUi=" +
-                  [prefs.theme, prefs.density, Number(prefs.collapsed), e.target.value].join(".") +
+                  [
+                    prefs.theme,
+                    prefs.density,
+                    Number(prefs.collapsed),
+                    e.target.value,
+                    prefs.view,
+                    prefs.days,
+                  ].join(".") +
                   "; Path=/; SameSite=Strict; Max-Age=31536000";
                 router.refresh();
               }}
@@ -220,23 +232,46 @@ export function Shell({
               <option value="ro">Română</option>
               <option value="en">English</option>
             </select>
+            <label>
+              {t("projects")}
+              <select
+                value={prefs.view}
+                onChange={(e) => {
+                  update({ view: e.target.value });
+                  router.refresh();
+                }}
+              >
+                <option value="list">{tr("list")}</option>
+                <option value="grid">{tr("grid")}</option>
+              </select>
+            </label>
+            <label>
+              {t("analytics")}
+              <select
+                value={prefs.days}
+                onChange={(e) => {
+                  update({ days: e.target.value });
+                  router.refresh();
+                }}
+              >
+                {["7", "30", "90"].map((d) => (
+                  <option key={d} value={d}>
+                    {d} {tr("m53")}
+                  </option>
+                ))}
+                <option value="all">{tr("allDays")}</option>
+              </select>
+            </label>
             <Link href="/">
               <ArrowUpRight />
               {t("visit")}
             </Link>
-            <form
-              action={logout}
-              onSubmit={() =>
-                Object.keys(sessionStorage)
-                  .filter((k) => k.startsWith("n1ce-draft:"))
-                  .forEach((k) => sessionStorage.removeItem(k))
-              }
-            >
+            <StudioLogout>
               <button>
                 <LogOut />
                 {t("out")}
               </button>
-            </form>
+            </StudioLogout>
           </div>
         </details>
       </header>
@@ -272,12 +307,38 @@ export function Shell({
           }}
         />
         {matches.map((a) => (
-          <Link key={a.href} href={a.href} onClick={() => palette.current?.close()}>
+          <Link key={a.name + ":" + a.href} href={a.href} onClick={() => palette.current?.close()}>
             {a.name}
             <ChevronRight />
           </Link>
         ))}
-        {!matches.length && <p>{t("empty")}</p>}
+        {commands.map((key) =>
+          key === "out" ? (
+            <StudioLogout key={key}>
+              <button
+                type="submit"
+                onClick={(e) => {
+                  if (!window.confirm(t("out") + "?")) e.preventDefault();
+                }}
+              >
+                <LogOut />
+                {t("out")}
+              </button>
+            </StudioLogout>
+          ) : (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                update({ theme: key });
+                palette.current?.close();
+              }}
+            >
+              {t(key)}
+            </button>
+          ),
+        )}
+        {!matches.length && !commands.length && <p>{t("empty")}</p>}
         <button onClick={() => palette.current?.close()}>{t("close")}</button>
       </dialog>
       <main>{children}</main>

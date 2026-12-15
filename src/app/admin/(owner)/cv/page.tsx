@@ -21,11 +21,11 @@ export default async function CvManager({ searchParams }: PageProps<"/admin/cv">
   const tr = await getFormText();
 
   const client = await requireOwner();
-  const [query, files, documents] = await Promise.all([
+  const [query, files, documents, counts] = await Promise.all([
     searchParams,
     client
       .from("media_assets")
-      .select("id,file_name,bytes")
+      .select("id,file_name,bytes,mime")
       .eq("kind", "document")
       .in("mime", ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"])
       .order("created_at", { ascending: false }),
@@ -34,6 +34,7 @@ export default async function CvManager({ searchParams }: PageProps<"/admin/cv">
       .select("id,updated_at,title,document_type,locale,media_asset_id,publication_status,is_default,sort_order")
       .order("sort_order")
       .overrideTypes<Cv[], { merge: false }>(),
+    client.from("studio_counts").select("subject,hits").eq("kind", "cv").limit(1000),
   ]);
   if (files.error || documents.error)
     return (
@@ -111,6 +112,22 @@ export default async function CvManager({ searchParams }: PageProps<"/admin/cv">
           </form>
           {cv && (
             <div className="actions">
+              <small>
+                {tr("m46")} ·{" "}
+                {counts.error || counts.data?.length === 1000
+                  ? "—"
+                  : counts.data.filter((x) => x.subject === cv.id).reduce((n, x) => n + x.hits, 0)}
+              </small>
+              {files.data.find((f) => f.id === cv.media_asset_id)?.mime === "application/pdf" && (
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  className="site-button secondary"
+                  href={"/downloads/cv/" + cv.id + "?preview=1&inline=1"}
+                >
+                  {tr("showPdf")}
+                </a>
+              )}
               <time>{cv.updated_at.slice(0, 10)}</time>
               <a className="site-button secondary" href={`/downloads/cv/${cv.id}?preview=1`}>
                 {tr("m75")}

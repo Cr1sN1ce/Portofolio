@@ -578,3 +578,13 @@
   border-radius: 8px;
   margin-bottom: 10px;
 }
+
+.studio .profile > div { max-height:calc(100dvh - 80px);overflow:auto;max-width:min(280px,90vw) }
+.studio .profile label { display:grid;gap:4px;padding:6px;font-size:12px }
+.studio .profile label select{ width:100%; min-width:0 }
+.studio .projects.media-grid tr {position:relative}
+.studio .projects.media-grid td:first-child {position:absolute;right:14px;top:10px}
+.studio .projects.media-grid td:nth-child(2) {padding-right:32px;font-weight:600}
+.studio .projects.media-grid td[data-name]::before { content:attr(data-name);color:var(--muted-foreground);margin-right:10px }
+.studio .palette button {display:flex;align-items:center;gap:8px;padding:10px;width:100%}
+.studio .palette button:hover {background:var(--secondary)}

@@ -32,6 +32,13 @@ export const projectInput = z.object({
   media:z.array(z.object({id:z.uuid(),cover:z.boolean()})).max(13)
     .refine(items => distinct(items.map(item=>item.id)) && items.filter(item=>item.cover).length <= 1),
 });
+// This schema is only for restoring an incomplete, local form. Writes use projectInput.
+export const localDraft = projectInput.extend({
+  publication_status:z.literal("draft"),
+  slug:z.string().max(100),
+  categories:z.array(z.uuid()).max(12),
+  links:z.array(z.object({kind:z.enum(linkKinds),label:z.string().max(100),url:z.string().max(2048)})).max(20)
+});
 export type ProjectInput = z.infer<typeof projectInput>;
 
 export const releaseAsset = z.object({

@@ -3,6 +3,7 @@
 begin;
 insert into auth.users(id) values ('d0000000-0000-4000-8000-000000000001'),('d0000000-0000-4000-8000-000000000002');
 insert into public.portfolio_owners(user_id) values ('d0000000-0000-4000-8000-000000000001');
+insert into auth.sessions(id,user_id,aal) values ('3a104580-2155-42b1-9b92-4231a0d1ea87','d0000000-0000-4000-8000-000000000001','aal2');
 insert into public.media_assets(id,kind,object_path,mime,bytes,sha256,file_name)
 values ('d0000000-0000-4000-8000-000000000003','document','acceptance/cv.pdf','application/pdf',250,repeat('a',64),'CV.pdf');
 insert into public.cv_documents(id,title,locale,document_type,media_asset_id)
@@ -24,17 +25,17 @@ end $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"d0000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"d0000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}',true);
 do $$ begin
   update public.cv_documents set publication_status='published' where title='Acceptance CV';
   if found then raise exception 'Non-owner modified a draft'; end if;
 end $$;
-select set_config('request.jwt.claims','{"sub":"d0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"d0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}',true);
 do $$ begin
   update public.cv_documents set publication_status='published' where title='Acceptance CV';
   if found then raise exception 'Owner with AAL1 modified a draft'; end if;
 end $$;
-select set_config('request.jwt.claims','{"sub":"d0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"d0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}',true);
 do $$ begin
   -- An AAL2 owner still cannot link a document with incomplete metadata.
   insert into public.media_assets(id,kind,object_path,mime,bytes)

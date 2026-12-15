@@ -1,12 +1,21 @@
 "use client";
 import { useTranslations } from "next-intl";
 
+import { MarkdownButtons, SpecEditor } from "./content-tools";
 import { ProjectGallery, type GalleryAsset } from "./project-gallery";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { lifecycles, linkKinds, locales, projectInput, types, type ProjectInput } from "@/lib/admin-schema";
+import {
+  lifecycles,
+  linkKinds,
+  locales,
+  localDraft,
+  projectInput,
+  types,
+  type ProjectInput,
+} from "@/lib/admin-schema";
 import { completeTranslation } from "@/lib/project-localization";
 import { saveProject, deleteProject } from "@/app/admin/editor-actions";
 import { Button } from "@/components/ui/button";
@@ -70,7 +79,6 @@ export function ProjectEditor({
   const [stamp, note] = useState("");
   const key = "n1ce-draft:" + (id || "new") + ":" + (expected || "");
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
     try {
       if (
         new URLSearchParams(location.search).get("saved") === "1" &&
@@ -79,6 +87,9 @@ export function ProjectEditor({
         sessionStorage.removeItem(key);
       if (sessionStorage.getItem(key)) queueMicrotask(() => offer(true));
     } catch {}
+  }, [key]);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
     const subscription = subscribe({
       formState: { values: true },
       callback: ({ values: value }) => {
@@ -130,7 +141,14 @@ export function ProjectEditor({
           <span>{tr("m254")}</span>
           <Button
             onClick={() => {
-              const parsed = projectInput.safeParse(JSON.parse(sessionStorage.getItem(key) || "null"));
+              let stored: unknown;
+              try {
+                stored = JSON.parse(sessionStorage.getItem(key) || "null");
+              } catch {
+                setError(tr("m255"));
+                return;
+              }
+              const parsed = localDraft.safeParse(stored);
               if (parsed.success && parsed.data.publication_status === "draft") {
                 restore(parsed.data);
                 offer(false);
@@ -319,9 +337,17 @@ export function ProjectEditor({
                     {tr("m277")}
                   </Button>
                 )}
+                <MarkdownButtons
+                  id={"description-" + index}
+                  change={(text) => setValue(`translations.${index}.description`, text, { shouldDirty: true })}
+                />
                 <label className="field">
                   {tr("m278")}
-                  <Textarea rows={6} {...register(`translations.${index}.description`)} />
+                  <Textarea
+                    id={"description-" + index}
+                    rows={6}
+                    {...register(`translations.${index}.description`)}
+                  />
                 </label>
                 <label className="field">
                   {tr("m279")}
@@ -331,17 +357,13 @@ export function ProjectEditor({
                   />
                 </label>
               </div>
-              <label hidden={tab !== 6} className="field">
-                {tr("m280")}
-                <Textarea
-                  defaultValue={Object.entries(field.specifications)
-                    .map(([key, value]) => key + "=" + value)
-                    .join("\n")}
-                  onChange={(event) =>
-                    setValue(`translations.${index}.specifications`, specifications(event.target.value))
-                  }
+              <div hidden={tab !== 6}>
+                <SpecEditor
+                  locale={field.locale}
+                  initial={field.specifications}
+                  change={(v) => setValue(`translations.${index}.specifications`, v, { shouldDirty: true })}
                 />
-              </label>
+              </div>
               <div className="grid gap-3" hidden={tab !== 8}>
                 <label className="field">
                   {tr("m281")}

@@ -1,3 +1,4 @@
+import { preferences } from "@/app/admin/preferences";
 import { getFormText } from "@/app/admin/form-messages";
 import Link from "next/link";
 import { requireOwner } from "@/lib/supabase/owner";
@@ -8,8 +9,10 @@ import { Input } from "@/components/ui/input";
 
 export default async function Projects({ searchParams }: PageProps<"/admin/projects">) {
   const tr = await getFormText();
+  const { view } = await preferences();
 
   const client = await requireOwner();
+  const categories = await client.from("categories").select("id,name").order("name");
   const query = await searchParams;
   const sort =
     query.sort === "slug" ? "slug" : query.sort === "publication_status" ? "publication_status" : "position";
@@ -43,6 +46,8 @@ export default async function Projects({ searchParams }: PageProps<"/admin/proje
         </Button>
       </form>
       <ProjectTable
+        grid={view === "grid"}
+        categories={categories.data ?? []}
         data={data.map((row) => ({
           id: row.id,
           slug: row.slug,

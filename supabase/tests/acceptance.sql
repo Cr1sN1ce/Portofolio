@@ -6,6 +6,7 @@ insert into auth.users(id) values
   ('c4ca4238-a0b9-4382-8dcc-509a6f75849b'),
   ('c81e728d-9d4c-4f63-af06-7f89cc14862c');
 insert into public.portfolio_owners(user_id) values ('c4ca4238-a0b9-4382-8dcc-509a6f75849b');
+insert into auth.sessions(id,user_id,aal) values ('3a104580-2155-42b1-9b92-4231a0d1ea87','c4ca4238-a0b9-4382-8dcc-509a6f75849b','aal2');
 insert into public.projects(id,slug,project_type,publication_status) values
   ('eccbc87e-4b5c-42f8-8ad5-7e3425f31577','acceptance-draft','desktop','draft'),
   ('a87ff679-a2f3-471d-9181-a67b7542122c','acceptance-published','desktop','published');
@@ -41,7 +42,7 @@ $$;
 
 reset role;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"c81e728d-9d4c-4f63-af06-7f89cc14862c","role":"authenticated","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"c81e728d-9d4c-4f63-af06-7f89cc14862c","role":"authenticated","aal":"aal2"}',true);
 do $$
 begin
   if public.is_portfolio_owner() or public.allow_portfolio_mutation() then
@@ -52,7 +53,7 @@ begin
 end;
 $$;
 
-select set_config('request.jwt.claims','{"sub":"c4ca4238-a0b9-4382-8dcc-509a6f75849b","role":"authenticated","aal":"aal1"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"c4ca4238-a0b9-4382-8dcc-509a6f75849b","role":"authenticated","aal":"aal1"}',true);
 do $$
 begin
   if public.is_portfolio_owner() or public.allow_portfolio_mutation()
@@ -62,7 +63,7 @@ begin
 end;
 $$;
 
-select set_config('request.jwt.claims','{"sub":"c4ca4238-a0b9-4382-8dcc-509a6f75849b","role":"authenticated","aal":"aal2"}',true);
+select set_config('request.jwt.claims','{"session_id":"3a104580-2155-42b1-9b92-4231a0d1ea87","sub":"c4ca4238-a0b9-4382-8dcc-509a6f75849b","role":"authenticated","aal":"aal2"}',true);
 do $$
 begin
   if not public.is_portfolio_owner() or not public.allow_portfolio_mutation() then

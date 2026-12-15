@@ -3,7 +3,7 @@ import { checkMutation } from "@/lib/supabase/owner";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { updateTag, revalidatePath } from "next/cache";
-import { channel, repository, releaseText } from "@/lib/studio-links";
+import { channel, repository, telegramPhoto, releaseText } from "@/lib/studio-links";
 
 export async function postNews(form: FormData) {
   const db = await checkMutation();
@@ -108,12 +108,25 @@ export async function announce(form: FormData) {
     .single();
   const destination = channel(p?.project_links.find((l) => l.kind === "telegram")?.url);
   if (!p || !destination || destination !== form.get("channel")) redirect("/studio/telegram?blocked=1");
+  let photo: string | undefined;
+  if (form.get("photo")) {
+    const { data } = await db
+      .from("project_media")
+      .select("media_assets(id,object_path,mime,kind,bytes)")
+      .eq("project_id", r.project_id)
+      .eq("cover", true)
+      .maybeSingle();
+    photo = telegramPhoto(Array.isArray(data?.media_assets) ? data.media_assets[0] : data?.media_assets);
+    if (!photo || photo !== form.get("photo")) redirect("/studio/telegram?blocked=1");
+  }
   const text = releaseText(
     p.slug,
     r.version,
     r.channel,
     r.notes,
     repository(p.project_links.find((l) => l.kind === "github")?.url),
+    form.get("template") === "compact",
+    !!photo,
   );
   const key = { release_id: id, channel: destination };
   const claim =
@@ -129,13 +142,20 @@ export async function announce(form: FormData) {
   if (claim.error) redirect("/studio/telegram?blocked=1");
   let status = "unknown";
   try {
-    const res = await fetch("https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + "/sendMessage", {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.timeout(9000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: destination, text, link_preview_options: { is_disabled: true } }),
-    });
+    const res = await fetch(
+      "https://api.telegram.org/bot" + process.env.TELEGRAM_BOT_TOKEN + (photo ? "/sendPhoto" : "/sendMessage"),
+      {
+        method: "POST",
+        redirect: "error",
+        signal: AbortSignal.timeout(9000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          photo
+            ? { chat_id: destination, photo, caption: text }
+            : { chat_id: destination, text, link_preview_options: { is_disabled: true } },
+        ),
+      },
+    );
     const body = await res.json();
     if (res.ok && body.ok === true) status = "sent";
     else if (res.status >= 400 && res.status < 500 && body.ok === false) status = "failed";
