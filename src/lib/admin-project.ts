@@ -14,10 +14,11 @@ export const emptyProject:ProjectInput = {
 export async function projectEditorData(id?: string) {
   const client = await requireOwner();
   if (id && !z.uuid().safeParse(id).success) return null;
-  const [categories, assets, project] = await Promise.all([
+  const [categories, assets, project, sync] = await Promise.all([
     client.from("categories").select("id,name").order("name"),
     client.from("media_assets").select("id,kind,alt,file_name,object_path,url").in("kind",["image","video"]).order("created_at",{ascending:false}),
     id ? client.from("projects").select("*,project_translations(*),project_categories(category_id),project_technologies(position,technologies(name)),project_links(kind,label,url,position),project_media(asset_id,position,cover)").eq("id",id).maybeSingle() : Promise.resolve({data:null,error:null}),
+    id ? client.from("studio_sync").select("metadata").eq("project_id",id).maybeSingle():Promise.resolve({data:null}),
   ]);
   if (categories.error || assets.error || project.error) throw new Error("Не удалось загрузить редактор");
   if (id && !project.data) return null;
@@ -31,6 +32,7 @@ export async function projectEditorData(id?: string) {
     media:row.project_media.sort((a:{position:number},b:{position:number})=>a.position-b.position).map((item:{asset_id:string;cover:boolean})=>({id:item.asset_id,cover:item.cover})),
   }) : emptyProject;
   return {
+    githubDescription:sync.data?.metadata?.info?.description as string|undefined,
     categories:categories.data,
     assets: assets.data.map(asset => ({
       id: asset.id, kind: asset.kind as "image" | "video",

@@ -45,7 +45,7 @@ export default async function Home() {
           <p className="hero-description">{home.body || t("intro")}</p>
           <div className="actions"><Link className="site-button primary" href="/projects">{t("explore")}</Link><Link className="site-button secondary" href="/about">{t("aboutMe")}</Link></div>
           <p className="technical hero-location">Cr1s N1ce <span>·</span> {t("location")}</p>
-          <SocialLinks settings={settings} surface="home" /><CvDownloads />
+          <SocialLinks locale={locale} settings={settings} surface="home" /><CvDownloads />
         </div>
         <figure className="hero-visual">
           <svg className="hero-geometry" viewBox="0 0 580 540" preserveAspectRatio="none" aria-hidden>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkMutation } from "@/lib/supabase/owner";
 import { pageFields } from "@/lib/page-fields";
+import {validLink} from "@/lib/studio-links";
 import { linkedinProfileUrl, parseSocialLinks } from "@/lib/social-links";
 import { locales, webUrl } from "@/lib/admin-schema";
 
@@ -35,7 +36,7 @@ export async function saveSettings(form:FormData) {
   const emptyOrUrl=z.union([z.literal(""),webUrl]);
   const schema=z.object({
     email:z.union([z.literal(""),z.email().max(254)]), phone:z.string().regex(/^\+?[\d\s()-]{0,24}$/),
-    github:emptyOrUrl, telegram:emptyOrUrl, instagram:emptyOrUrl,
+    github:emptyOrUrl.refine(v=>!v||validLink("github",v)), telegram:emptyOrUrl.refine(v=>!v||validLink("telegram",v)), instagram:emptyOrUrl,
     linkedin:z.string().trim().max(2048), socialLinks:z.string().max(17000),
     seoTitle:z.string().trim().min(1).max(100), seoDescription:z.string().trim().max(200),
   });

@@ -1,14 +1,8 @@
-import Link from "next/link";
-import { requireOwner } from "@/lib/supabase/owner";
-import { logout } from "../auth-actions";
-import { Button } from "@/components/ui/button";
-
-const sections = [["","Обзор"],["/projects","Проекты"],["/media","Медиа"],["/releases","Релизы"],["/pages","Страницы"],["/cv","Резюме"],["/settings","Настройки"]];
-
-export default async function OwnerLayout({children}: {children:React.ReactNode}) {
-  await requireOwner();
-  return <><nav className="admin-nav" aria-label="Панель управления">
-    {sections.map(([url,title]) => <Link className="site-button secondary" key={url} href={`/studio${url}`}>{title}</Link>)}
-    <form action={logout}><Button type="submit" variant="outline">Выйти</Button></form>
-  </nav>{children}</>;
+import {requireOwner} from "@/lib/supabase/owner";
+import {Shell} from "@/components/admin/shell";
+import {preferences} from "../preferences";
+export default async function OwnerLayout({children}:{children:React.ReactNode}){
+ const owner=await requireOwner();
+ const [pref,messages]=await Promise.all([preferences(),owner.from("studio_alerts").select("id",{count:"exact",head:true}).eq("seen",false)]);
+ return <Shell env={process.env.VERCEL_ENV||"local"} unread={messages.count??0} pref={pref} locale={pref.locale}>{children}</Shell>
 }

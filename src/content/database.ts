@@ -1,3 +1,4 @@
+import {parsePlacements} from "@/lib/placements";
 import { externalDownload } from "@/lib/downloads";
 import { readSocialLinks } from "@/lib/social-links";
 import { cache } from "react";
@@ -23,7 +24,7 @@ export const projectSelect = `id,legacy_id,slug,project_type,lifecycle,open_sour
   project_technologies(position,technologies(name)),
   project_media(position,cover,media_assets(id,kind,object_path,url,alt,poster)),
   project_links(kind,label,url,position),
-  project_releases(version,channel,released_on,notes,notes_locale,release_assets(id,os,architecture,format,bytes,sha256,url,external_verified,portable,source,signature_info,media_assets(id,kind,object_path,url,alt,poster,provider)))`;
+  project_releases(id,title,requirements,recommended,github_url,version,channel,released_on,notes,notes_locale,release_assets(id,distribution,os,architecture,format,bytes,sha256,url,external_verified,portable,source,signature_info,media_assets(id,kind,object_path,url,alt,poster,provider)))`;
 
 const catalogSelect = projectSelect.slice(0, projectSelect.indexOf(",\n  project_releases")).replace(",localized", "");
 
@@ -45,7 +46,7 @@ export function mapProject(row: ProjectRow): Project {
     }),
     links: row.project_links.sort((a,b) => a.position-b.position),
     releases: (row.project_releases ?? []).sort((a,b) => b.released_on.localeCompare(a.released_on) || b.version.localeCompare(a.version, "en", {numeric:true})).map(release => ({
-      version:release.version, channel:release.channel, released_on:release.released_on, notes:normalizeDisplayText(release.notes), notes_locale:release.notes_locale,
+      id:release.id,title:release.title,requirements:release.requirements,recommended:release.recommended,github_url:release.github_url,version:release.version, channel:release.channel, released_on:release.released_on, notes:normalizeDisplayText(release.notes), notes_locale:release.notes_locale,
       assets: release.release_assets.flatMap(({media_assets, external_verified, ...asset}) => {
         const url = asset.url ? (external_verified ? externalDownload(asset.url) : null) : assetUrl(media_assets);
         return url ? [{...asset, source: media_assets?.provider === "cloudflare_r2" ? "cloudflare_r2" : asset.source, url}] : [];
@@ -103,13 +104,13 @@ export const readSettings = cache(async () => {
   const client = process.env.PORTFOLIO_MODE === "demo" ? null : publicClient();
   const defaults = {email:"esanu.cristian@elev.cihcahul.md", phone:"+37376822760", github:"https://github.com/Cr1sN1ce", telegram:"https://t.me/N1ceChan", instagram:"https://www.instagram.com/cr1sn1ce/", linkedin:"", seoTitle:"Cr1s N1ce", seoDescription:"", portrait:"/brand/portrait.jpg"};
   if (!client) return {...defaults, socialLinks: []};
-  const {data} = await client.from("site_settings").select("value,media_assets(id,url,object_path)").eq("key","site").maybeSingle()
-    .overrideTypes<{value: Record<string,unknown>; media_assets: Asset|null}, {merge:false}>();
+  const [links,{data}] = await Promise.all([client.from("studio_links").select("platform,label,url,visible,places").eq("visible",true).order("position"), client.from("site_settings").select("value,media_assets(id,url,object_path)").eq("key","site").maybeSingle()
+    .overrideTypes<{value: Record<string,unknown>; media_assets: Asset|null}, {merge:false}>()]);
   const result = {...defaults};
   for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
     const value = data?.value[key];
     if (key !== "portrait" && typeof value === "string") result[key] = key === "seoTitle" || key === "seoDescription" ? normalizeDisplayText(value) : value;
   }
   result.portrait = assetUrl(data?.media_assets ?? null) ?? defaults.portrait;
-  return {...result, socialLinks: readSocialLinks(data?.value.socialLinks)};
+  return {...result, placements:parsePlacements(links.data), socialLinks: readSocialLinks(data?.value.socialLinks)};
 });

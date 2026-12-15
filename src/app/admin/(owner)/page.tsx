@@ -10,17 +10,19 @@ export default async function Admin({searchParams}:PageProps<"/admin">) {
   const client = await requireOwner();
   const query = await searchParams;
   const status = query.inbox === "archived" || query.inbox === "read" ? query.inbox : "new";
-  const [projects, media, audit, inbox] = await Promise.all([
+  const [projects, media, audit, inbox, stats] = await Promise.all([
     client.from("projects").select("id",{count:"exact",head:true}),
     client.from("media_assets").select("id",{count:"exact",head:true}),
     client.from("audit_events").select("id,entity,operation,created_at").order("created_at",{ascending:false}).limit(12),
     client.from("contact_messages").select("id,name,email,body,received_at").eq("status",status).order("received_at",{ascending:false}).limit(50),
+    client.rpc("studio_stats"),
   ]);
   if (projects.error || media.error || audit.error || inbox.error) throw new Error("Не удалось загрузить обзор");
-  return <section className="admin-panel"><h1>Обзор</h1><p>Проекты · {projects.count ?? 0} / Файлы · {media.count ?? 0}</p>
+  return <section className="admin-panel"><h1>Обзор</h1><div className="actions">{[["projects/new","Новый проект"],["releases","Новый релиз"],["media","Загрузить медиа"],["cv","Обновить резюме"],["updates","Создать новость"],["links","Ссылки"]].map(([href,label])=><Link className="site-button secondary" key={href} href={"/studio/"+href}>{label}</Link>)}</div>
+    <div className="metrics">{[["Проекты",projects.count],["Опубликованы",stats.data?.published],["Черновики",stats.data?.draft],["Архив",stats.data?.archived],["Релизы",stats.data?.releases],["Медиа",media.count],["R2 · МиБ",stats.data?(stats.data.bytes/1048576).toFixed(1):null],["В процессе",stats.data?.pending]].map(([name,n])=><div className="metric" key={name}><span>{name}</span><b>{n??"—"}</b></div>)}</div>
     <h2>Последние изменения</h2>
-    <ul>{audit.data.map(row => <li key={row.id}><time dateTime={row.created_at}>{new Intl.DateTimeFormat("ru", {dateStyle:"short",timeStyle:"short",timeZone:"Europe/Chisinau"}).format(new Date(row.created_at))}</time> · {row.entity} · {row.operation}</li>)}</ul>
-    <h2>Входящие сообщения</h2>
+    <ul className="feed sheet">{audit.data.map(row => <li key={row.id}><time dateTime={row.created_at}>{new Intl.DateTimeFormat("ru", {dateStyle:"short",timeStyle:"short",timeZone:"Europe/Chisinau"}).format(new Date(row.created_at))}</time><b>{row.entity}</b><span className="sub">{row.operation}</span></li>)}</ul>
+    <h2 id="inbox">Входящие сообщения</h2>
     <nav className="actions" aria-label="Статус сообщений">
       {Object.entries(inboxLabels).map(([key,label]) => <Link className="site-button secondary" aria-current={key === status ? "page" : undefined} key={key} href={`/studio?inbox=${key}`}>{label}</Link>)}
     </nav>

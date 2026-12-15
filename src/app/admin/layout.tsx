@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
-import { connection } from "next/server";
-import Link from "next/link";
+import type {Metadata} from "next";
+import {preferences} from "./preferences";
+import {GeistSans} from "geist/font/sans";
+import {GeistMono} from "geist/font/mono";
+import {NextIntlClientProvider} from "next-intl";
+import labels from "./labels.json";
 import "../fonts.css";
 import "../globals.css";
-
-export const metadata: Metadata = {title:"N1ce Studio · CMS", robots:{index:false, follow:false}};
-
-export default async function AdminLayout({children}: {children:React.ReactNode}) {
-  await connection();
-  return <html lang="ru"><body><header className="site-header"><div className="container header-inner"><Link className="wordmark" href="/studio">N1ce<span>.</span></Link><Link className="site-button secondary" href="/">Открыть сайт</Link></div></header><main className="container admin-shell">{children}</main></body></html>;
+import "./studio.css";
+export const metadata:Metadata={title:"N1ce Studio · CMS",robots:{index:false,follow:false}};
+export default async function AdminLayout({children}:{children:React.ReactNode}){
+ const {locale,theme,density}=await preferences();
+ return <html lang={locale} data-mode={theme} data-density={density} className={GeistSans.variable+" "+GeistMono.variable+" studio"}><body><NextIntlClientProvider locale={locale} timeZone="Europe/Chisinau" messages={{studio:labels[locale]}}>{children}</NextIntlClientProvider></body></html>
 }

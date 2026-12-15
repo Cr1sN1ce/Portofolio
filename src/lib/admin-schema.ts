@@ -1,10 +1,11 @@
+import {validLink} from "./studio-links";
 import {z} from "zod";
 import {safeUrl} from "./urls";
 
 export const locales = ["ro","en","ru"] as const;
 export const types = ["desktop","web","design","mobile","developer-tools","experiments"] as const;
 export const lifecycles = ["unknown","planned","active","completed","archived"] as const;
-export const linkKinds = ["website","github","figma","documentation","download","external","releases","changelog","gallery"] as const;
+export const linkKinds = ["website","github","figma","documentation","download","external","releases","changelog","gallery","telegram","github-releases","demo"] as const;
 export const webUrl = z.string().trim().max(2048).refine(value => !!safeUrl(value), "Укажите HTTP(S) ссылку");
 export const slug = z.string().trim().max(100).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const short = z.string().trim().min(1).max(200);
@@ -27,14 +28,15 @@ export const projectInput = z.object({
       releaseNotes:z.record(short,z.string().max(20000)).optional(),
     }).optional(),
   })).min(1).max(3).refine(items => distinct(items.map(item=>item.locale))),
-  links:z.array(z.object({kind:z.enum(linkKinds), label:z.string().trim().max(100), url:webUrl})).max(20),
+  links:z.array(z.object({kind:z.enum(linkKinds), label:z.string().trim().max(100), url:webUrl}).refine(item=>validLink(item.kind,item.url),"Проверьте домен ссылки")).max(20),
   media:z.array(z.object({id:z.uuid(),cover:z.boolean()})).max(13)
     .refine(items => distinct(items.map(item=>item.id)) && items.filter(item=>item.cover).length <= 1),
 });
 export type ProjectInput = z.infer<typeof projectInput>;
 
 export const releaseAsset = z.object({
-  os:z.enum(["windows","linux","macos","android"]),
+  distribution:z.enum(["installer","portable","archive","package","source","other"]).nullish(),
+  os:z.enum(["windows","linux","macos","android","cross","other"]),
   architecture:short,
   format:short,
   asset_id:z.uuid().nullable(),
@@ -47,7 +49,10 @@ export const releaseAsset = z.object({
   sha256:z.string().regex(/^[0-9a-f]{64}$/).nullable(),
 }).refine(asset => asset.asset_id ? asset.url === null : !!asset.url && !!asset.bytes && !!asset.sha256);
 export const releaseInput = z.object({
-  project_id:z.uuid(),version:short,channel:z.enum(["stable","beta"]),publication_status:z.enum(["draft","published"]).default("published"),released_on:z.iso.date(),
+  title:z.string().trim().max(200).optional(),requirements:z.string().max(4000).optional(),
+  recommended:z.boolean().optional(),archived:z.boolean().optional(),
+  github_url:z.string().max(2048).refine(v=>!v||(/^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/releases(\/.*)?$/.test(v)&&!!safeUrl(v))).nullish(),
+  project_id:z.uuid(),version:short,channel:z.enum(["stable","beta","alpha","rc"]),publication_status:z.enum(["draft","published"]).default("published"),released_on:z.iso.date(),
   notes:z.string().trim().max(20000),notes_locale:z.enum(locales).nullable().default(null),assets:z.array(releaseAsset).max(24),
 });
 export type ReleaseInput = z.infer<typeof releaseInput>;

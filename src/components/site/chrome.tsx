@@ -25,6 +25,7 @@ export async function SiteFooter() {
   return <footer className="site-footer"><div className="container footer-inner">
     <Link href="/" className="wordmark">N1ce<span>.</span></Link>
     <span>Cr1s N1ce · {t("location")}</span>
+    <Link href="/updates">{t("studioNews")}</Link>
     <SocialLinks settings={settings} surface="footer" />
   </div></footer>;
 }

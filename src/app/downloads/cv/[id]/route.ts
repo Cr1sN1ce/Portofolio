@@ -1,3 +1,4 @@
+import {countEvent} from "@/lib/studio-count";
 import { storedAssetUrl, type StoredAsset } from "@/lib/r2";
 import { z } from "zod";
 import { publicClient } from "@/lib/supabase/public";
@@ -19,5 +20,6 @@ export async function GET(request: Request, {params}: RouteContext<"/downloads/c
   const asset = data?.media_assets;
   if (!asset?.object_path || !asset.file_name || asset.kind !== "document" || !["application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(asset.mime)) return downloadResponse(404);
   const signed = await storedAssetUrl(client, asset, true).catch(() => null);
+  if(signed&&!preview)countEvent("cv",id);
   return signed ? downloadResponse(302, signed) : downloadResponse(404);
 }

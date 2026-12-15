@@ -15,6 +15,7 @@ export async function saveProject(input: unknown, id?: string, expected?: string
   if (!parsed.success) return {error:parsed.error.issues.map(issue => issue.path.join(".") + " · " + issue.message).slice(0,5).join("\n")};
   if (id && (!z.uuid().safeParse(id).success || !expected || !z.iso.datetime({offset:true}).safeParse(expected).success)) return {error:"Версия проекта не распознана"};
   const payload = parsed.data;
+  if(payload.lifecycle==="archived"&&payload.publication_status==="published")return {error:"Перед архивированием выберите черновик во вкладке «Видимость»."};
   const removals = z.array(z.uuid()).max(13).safeParse(removeIds);
   if (!removals.success || new Set(removals.data).size !== removals.data.length ||
       payload.media.some(item => removals.data.includes(item.id))) {

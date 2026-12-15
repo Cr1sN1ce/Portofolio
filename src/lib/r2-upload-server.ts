@@ -63,6 +63,11 @@ export async function verifyR2Format(key: string, bytes: number, mime: string) {
   }
   const prefix = await read(0, 8192);
   if (mime === "image/svg+xml") return /^(?:\s|\uFEFF)*(?:<\?xml[^?]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg(?:\s|>)/i.test(prefix.toString("utf8"));
+  if(mime==="application/msix")return prefix.subarray(0,4).toString("hex")==="504b0304";
+  if(mime==="application/vnd.appimage")return prefix.subarray(0,4).toString("hex")==="7f454c46"&&prefix.subarray(8,10).toString()==="AI";
+  if(mime==="application/x-rpm")return prefix.subarray(0,4).toString("hex")==="edabeedb";
+  if(mime==="application/vnd.debian.binary-package")return prefix.subarray(0,21).toString()==="!<arch>\ndebian-binary";
+  if(mime==="application/vnd.apple.installer+xml")return prefix.subarray(0,4).toString()==="xar!";
   const detected = await fileTypeFromBuffer(prefix).catch(() => undefined);
   if (detected?.mime === mime) return true;
   if (mime === "application/vnd.rar") return detected?.ext === "rar";
