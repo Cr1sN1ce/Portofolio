@@ -59,3 +59,12 @@ describe("project structured content",()=>{
     expect(moveProjectItem([1,2,3],0,-1)).toEqual([1,2,3]);
   });
 });
+
+it("recovers unchecked sections only in RC2 local drafts",()=>{
+  const draft=localDraft.shape.translations.element.shape.localized;
+  const write=projectInput.shape.translations.element.shape.localized;
+  expect(draft.parse({hiddenSections:false})).toEqual({hiddenSections:[]});
+  expect(write.safeParse({hiddenSections:false}).success).toBe(false);
+  expect(write.parse({hiddenSections:[]})).toEqual({hiddenSections:[]});
+  expect(write.safeParse({hiddenSections:["unknown"]}).success).toBe(false);
+});

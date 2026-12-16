@@ -46,7 +46,12 @@ export const localDraft = projectInput.extend({
   slug:z.string().max(100),
   categories:z.array(z.uuid()).max(12),
   translations:z.array(projectInput.shape.translations.element.extend({
-    localized:projectInput.shape.translations.element.shape.localized.unwrap().extend(localProjectContentFields).optional(),
+    localized:projectInput.shape.translations.element.shape.localized.unwrap().extend({
+      ...localProjectContentFields,
+      // Early RC2 drafts stored an unchecked checkbox group as false.
+      hiddenSections:z.preprocess(value=>value===false ? [] : value,
+        projectInput.shape.translations.element.shape.localized.unwrap().shape.hiddenSections),
+    }).optional(),
   })).min(1).max(3).refine(items => distinct(items.map(item=>item.locale))),
   links:z.array(z.object({kind:z.enum(linkKinds),label:z.string().max(100),url:z.string().max(2048)})).max(20)
 });

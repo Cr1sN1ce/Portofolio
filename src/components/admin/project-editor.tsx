@@ -411,7 +411,13 @@ export function ProjectEditor({
                 <fieldset>
                   <legend>{product("hiddenSections")}</legend>
                   <div className="actions">{hideableSections.map(section=><label key={section} className="inline-check">
-                    <input type="checkbox" value={section} {...register(`translations.${index}.localized.hiddenSections`)}/> {section==="features"?contentCopy.features:product(section)}
+                    <input type="checkbox" value={section}
+                      checked={translationValues[index]?.localized?.hiddenSections?.includes(section) ?? false}
+                      onChange={event=>{
+                        const current=translationValues[index]?.localized?.hiddenSections ?? [];
+                        const next=event.target.checked ? [...current,section] : current.filter(item=>item!==section);
+                        setValue(`translations.${index}.localized.hiddenSections`,next,{shouldDirty:true});
+                      }}/> {section==="features"?contentCopy.features:product(section)}
                   </label>)}</div>
                 </fieldset>
                 <SpecEditor
