@@ -25,6 +25,14 @@ export async function writeProject(
   )
     return { error: "Версия проекта не распознана" };
   const payload = parsed.data;
+  const layout = payload.translations.find(translation=>translation.localized?.layout)?.localized?.layout;
+  const feedbackEnabled = payload.translations.some(translation=>translation.localized?.feedbackEnabled === true);
+  const sectionOrder = payload.translations.find(translation=>translation.localized?.sectionOrder)?.localized?.sectionOrder;
+  const extensionStores = payload.translations.find(translation=>translation.localized?.extensionStores)?.localized?.extensionStores;
+  payload.translations = payload.translations.map(translation => ({
+    ...translation,
+    localized: {...translation.localized, layout, feedbackEnabled, sectionOrder, extensionStores},
+  }));
   if (payload.lifecycle === "archived" && payload.publication_status === "published")
     return { error: "Перед архивированием выберите черновик во вкладке «Видимость»." };
   const removals = z.array(z.uuid()).max(13).safeParse(removeIds);

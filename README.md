@@ -59,3 +59,7 @@ npm run build -- --webpack
 ## Версия 2.1.0
 
 Перед запуском 2.1.0 примените на тестовом Supabase миграции 009–011 после 001–008. Подробности в [приёмке 2.1.0](docs/acceptance-2.1.0.md), [инструкции для CV и скачиваний](docs/downloads-and-cv.md), [отчёте о локализации](docs/localization-2.1.0.md), [отчёте о производительности](docs/performance-2.1.0.md) и [аудите безопасности](docs/security-audit-2.1.0.md).
+
+## 3.2.0 Project Experience
+
+Candidate release: see [local setup and integration checks](docs/RELEASE_READINESS_3.2.0.md). Feedback requires migration 018; delivery is opt-in.

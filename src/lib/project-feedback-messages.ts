@@ -1,0 +1,55 @@
+const en={
+  version:"App version", os:"Operating system", unselected:"Not specified", other:"Other",
+  inboxAll:"All inbox statuses", project:"Project slug", category:"Category", channel:"Delivery channel", state:"Delivery status",
+  fromDate:"Received from (UTC)", toDate:"Received through (UTC)", search:"Search subject or message",
+  filter:"Apply filters", clear:"Clear filters", any:"Any", older:"Older", newer:"Newer", settings:"Private feedback delivery",
+  confirmInfo:"Feedback is not delivered until you verify the configured recipient. Sending a code transmits no feedback message.",
+  requestCode:"Send verification code", acknowledge:"I authorize sending a verification code to this recipient.",
+  code:"Eight-digit code", confirm:"Confirm recipient", ready:"Recipient verified",
+  disabled:"Disabled", not_configured:"Not configured", verification_required:"Verification required",
+  sendNow:"Send now", retry:"Retry delivery", checkBeforeRetry:"Delivery was uncertain. Check the recipient before taking further action; automatic retry is blocked.",
+  code_sent:"Verification code sent. It expires in 10 minutes.", verified:"Recipient verified.",
+  no_claim:"No message was eligible for delivery yet.", unavailable:"The action is unavailable or could not be completed.",
+  action_failed:"The provider rejected this attempt.", action_unknown:"Delivery could not be confirmed.", action_sent:"Feedback delivered.",
+  bad_code:"The code was invalid, expired, or has no attempts left.",
+  pending_help:"Waiting for delivery, available after the current backoff.",
+  results:"Results",
+} as const;
+type FeedbackCopy={readonly [K in keyof typeof en]:string};
+const ro:FeedbackCopy={
+  version:"Versiunea aplicației",os:"Sistem de operare",unselected:"Nespecificat",other:"Altul",
+  inboxAll:"Toate stările mesajelor",project:"Identificator proiect",category:"Categorie",channel:"Canal de livrare",state:"Starea livrării",
+  fromDate:"Primit de la (UTC)",toDate:"Primit până la (UTC)",search:"Caută în subiect sau mesaj",
+  filter:"Aplică filtrele",clear:"Șterge filtrele",any:"Oricare",older:"Mai vechi",newer:"Mai recente",settings:"Livrarea privată a feedbackului",
+  confirmInfo:"Mesajele nu sunt livrate înainte de verificarea destinatarului configurat. Codul nu conține niciun mesaj de feedback.",
+  requestCode:"Trimite codul de verificare",acknowledge:"Autorizez trimiterea unui cod de verificare acestui destinatar.",
+  code:"Cod de opt cifre",confirm:"Confirmă destinatarul",ready:"Destinatar verificat",
+  disabled:"Dezactivat",not_configured:"Neconfigurat",verification_required:"Verificare necesară",
+  sendNow:"Trimite acum",retry:"Reîncearcă livrarea",checkBeforeRetry:"Livrarea este incertă. Verifică la destinatar înainte de a continua; reîncercarea automată este blocată.",
+  code_sent:"Codul a fost trimis și expiră în 10 minute.",verified:"Destinatar verificat.",
+  no_claim:"Niciun mesaj nu este încă disponibil pentru livrare.",unavailable:"Acțiunea nu este disponibilă sau nu a reușit.",
+  action_failed:"Furnizorul a respins tentativa.",action_unknown:"Livrarea nu a putut fi confirmată.",action_sent:"Feedback livrat.",
+  bad_code:"Codul este invalid, expirat sau nu mai are încercări disponibile.",
+  pending_help:"În așteptare; disponibil după intervalul de reîncercare.",
+  results:"Rezultate",
+};
+const ru:FeedbackCopy={
+  version:"Версия приложения",os:"Операционная система",unselected:"Не указано",other:"Другая",
+  inboxAll:"Все статусы сообщений",project:"Идентификатор проекта",category:"Категория",channel:"Канал доставки",state:"Статус доставки",
+  fromDate:"Получено с (UTC)",toDate:"Получено до включительно (UTC)",search:"Поиск по теме или сообщению",
+  filter:"Применить фильтры",clear:"Сбросить фильтры",any:"Любой",older:"Раньше",newer:"Позже",settings:"Личная доставка обратной связи",
+  confirmInfo:"Пока получатель не подтверждён, обращения не отправляются. Письмо или сообщение с кодом не содержит обращений.",
+  requestCode:"Отправить код проверки",acknowledge:"Я разрешаю отправить код проверки этому получателю.",
+  code:"Восьмизначный код",confirm:"Подтвердить получателя",ready:"Получатель подтверждён",
+  disabled:"Отключено",not_configured:"Не настроено",verification_required:"Требуется подтверждение",
+  sendNow:"Отправить сейчас",retry:"Повторить доставку",checkBeforeRetry:"Доставка не подтверждена. Сначала проверьте у получателя; автоматический повтор заблокирован.",
+  code_sent:"Код отправлен. Он действует 10 минут.",verified:"Получатель подтверждён.",
+  no_claim:"Пока нет сообщений, готовых к отправке.",unavailable:"Действие недоступно или не выполнено.",
+  action_failed:"Провайдер отклонил попытку.",action_unknown:"Не удалось подтвердить доставку.",action_sent:"Обращение доставлено.",
+  bad_code:"Код неверен, срок его действия истёк или исчерпан лимит попыток.",
+  pending_help:"В очереди; действие доступно по истечении интервала ожидания.",
+  results:"Результаты",
+};
+export function feedbackCopy(locale:string):FeedbackCopy {
+  return locale==="ru"?ru:locale==="ro"?ro:en;
+}

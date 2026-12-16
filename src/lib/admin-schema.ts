@@ -1,3 +1,5 @@
+import {hideableSections,localProjectContentFields,projectContentSchema} from "./project-content";
+import {projectLayouts} from "./project-experience";
 import {validLink} from "./studio-links";
 import {z} from "zod";
 import {safeUrl} from "./urls";
@@ -21,11 +23,17 @@ export const projectInput = z.object({
     locale:z.enum(locales), title:z.string().trim().max(200), summary:z.string().trim().max(600), description:z.string().trim().max(50000),
     features:z.array(short).max(50),
     specifications:z.record(short,z.string().trim().max(1000)).refine(value => Object.keys(value).length <= 50),
-    localized:z.object({
+    localized:projectContentSchema.extend({
       seoTitle:z.string().max(200).optional(), seoDescription:z.string().max(600).optional(),
       tags:z.array(short).max(30).optional(), linkLabels:z.record(short,z.string().max(200)).optional(),
       mediaAlt:z.record(z.uuid(),z.string().max(300)).optional(), mediaCaptions:z.record(z.uuid(),z.string().max(4000)).optional(),
       releaseNotes:z.record(short,z.string().max(20000)).optional(),
+      layout:z.enum([...projectLayouts,""]).optional(),feedbackEnabled:z.boolean().optional(),
+      hiddenSections:z.array(z.enum(hideableSections)).max(hideableSections.length).refine(distinct).optional(),
+      issueUrl:z.union([z.literal(""),webUrl.refine(value=>value.startsWith("https://"))]).optional(),
+      installation:z.string().trim().max(12000).optional(),roadmap:z.string().trim().max(12000).optional(),
+      faq:z.record(short,z.string().trim().max(2000)).refine(value=>Object.keys(value).length<=20).optional(),
+      logoMediaId:z.union([z.uuid(),z.literal("")]).optional(),
     }).optional(),
   })).min(1).max(3).refine(items => distinct(items.map(item=>item.locale))),
   links:z.array(z.object({kind:z.enum(linkKinds), label:z.string().trim().max(100), url:webUrl}).refine(item=>validLink(item.kind,item.url),"Проверьте домен ссылки")).max(20),
@@ -37,6 +45,9 @@ export const localDraft = projectInput.extend({
   publication_status:z.literal("draft"),
   slug:z.string().max(100),
   categories:z.array(z.uuid()).max(12),
+  translations:z.array(projectInput.shape.translations.element.extend({
+    localized:projectInput.shape.translations.element.shape.localized.unwrap().extend(localProjectContentFields).optional(),
+  })).min(1).max(3).refine(items => distinct(items.map(item=>item.locale))),
   links:z.array(z.object({kind:z.enum(linkKinds),label:z.string().max(100),url:z.string().max(2048)})).max(20)
 });
 export type ProjectInput = z.infer<typeof projectInput>;

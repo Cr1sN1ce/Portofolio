@@ -2,10 +2,12 @@ import { completeTranslation } from "@/lib/project-localization";
 import { normalizeDisplayText } from "@/lib/display-text";
 import { readPublicCatalog, readPublicProject } from "./database";
 import legacy from "./legacy-projects.json";
+import type { hideableSections, ProjectStructuredContent } from "@/lib/project-content";
+import type { ProjectLayout } from "@/lib/project-experience";
 import { safeUrl } from "@/lib/urls";
 
 export type Translation = {locale: string; title: string; summary: string; description: string; features?: string[]; specifications?: Record<string, string>;
-  localized?: {seoTitle?:string;seoDescription?:string;tags?:string[];linkLabels?:Record<string,string>;mediaAlt?:Record<string,string>;mediaCaptions?:Record<string,string>;releaseNotes?:Record<string,string>};
+  localized?: ProjectStructuredContent & {seoTitle?:string;seoDescription?:string;tags?:string[];linkLabels?:Record<string,string>;mediaAlt?:Record<string,string>;mediaCaptions?:Record<string,string>;releaseNotes?:Record<string,string>;layout?:ProjectLayout|"";installation?:string;roadmap?:string;faq?:Record<string,string>;logoMediaId?:string;feedbackEnabled?:boolean;hiddenSections?:(typeof hideableSections)[number][];issueUrl?:string};
 };
 export type Media = {id?: string; kind: "image" | "video"; url: string; alt: string; poster?: string | null; cover: boolean; position: number};
 export type ProjectLink = {kind: string; label?: string | null; url: string};
@@ -87,6 +89,10 @@ export async function getProject(slug: string) {
   if (process.env.PORTFOLIO_MODE !== "demo") {
     const result=await readPublicProject(slug);
     return {...result,project:result.project && withShowcaseMedia(result.project)};
+  }
+  if (process.env.PORTFOLIO_E2E_FIXTURES === "1" && slug.startsWith("qa-rc2-")) {
+    const {projectExperienceFixture} = await import("./project-experience-fixtures");
+    return {available:true, project:projectExperienceFixture(slug)};
   }
   return {available:true, project:demoProjects.find(project => project.slug === slug) ?? null};
 }

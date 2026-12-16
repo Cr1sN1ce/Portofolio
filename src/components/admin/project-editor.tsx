@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { MarkdownButtons, SpecEditor } from "./content-tools";
 import { ProjectGallery, type GalleryAsset } from "./project-gallery";
@@ -16,6 +16,10 @@ import {
   types,
   type ProjectInput,
 } from "@/lib/admin-schema";
+import {ProjectContentSettings, StructuredProjectEditor} from "./project-structured-content";
+import {hideableSections} from "@/lib/project-content";
+import {projectContentCopy} from "@/lib/project-content-copy";
+import { defaultLayout, projectLayouts } from "@/lib/project-experience";
 import { completeTranslation } from "@/lib/project-localization";
 import { saveProject, deleteProject } from "@/app/admin/editor-actions";
 import { Button } from "@/components/ui/button";
@@ -61,6 +65,7 @@ export function ProjectEditor({
   expected?: string;
 }) {
   const tr = useTranslations("forms");
+  const product = useTranslations("product");
 
   const {
     register,
@@ -134,6 +139,13 @@ export function ProjectEditor({
     initial.translations[0]?.locale ?? "ro",
   );
   const translationValues = useWatch({ control, name: "translations" });
+  const type = useWatch({control,name:"project_type"});
+  const layout=translationValues.find(item=>item.localized?.layout)?.localized?.layout || "";
+  const feedbackEnabled=translationValues.some(item=>item.localized?.feedbackEnabled);
+  const contentCopy=projectContentCopy(useLocale());
+  const sectionOrder=translationValues.find(item=>item.localized?.sectionOrder)?.localized?.sectionOrder;
+  const extensionStores=translationValues.find(item=>item.localized?.extensionStores)?.localized?.extensionStores;
+  const layoutKeys={software:"software",web:"web",extension:"extension","case-study":"caseStudy"} as const;
   return (
     <>
       {backup && (
@@ -214,6 +226,18 @@ export function ProjectEditor({
         )}
       >
         <div hidden={tab !== 0 && tab !== 9} className="admin-grid">
+          <label className="field" hidden={tab===9}>{product("layout")}
+            <select value={layout} onChange={event=>{
+              const choice=projectLayouts.find(value=>value===event.target.value) ?? "";
+              translationValues.forEach((_,index)=>setValue(`translations.${index}.localized.layout`,choice,{shouldDirty:true}));
+            }}>
+              <option value="">{product("automatic")} · {product(layoutKeys[defaultLayout(type)])}</option>
+              {projectLayouts.map(value=><option key={value} value={value}>{product(layoutKeys[value])}</option>)}
+            </select>
+          </label>
+          <label className="inline-check" hidden={tab===9}>
+            <input type="checkbox" checked={feedbackEnabled} onChange={event=>translationValues.forEach((_,index)=>setValue(`translations.${index}.localized.feedbackEnabled`,event.target.checked,{shouldDirty:true}))}/> {product("enableFeedback")}
+          </label>
           <label className="field" hidden={tab === 9}>
             {tr("m143")}
             <Input {...register("slug")} required />
@@ -265,6 +289,11 @@ export function ProjectEditor({
           <label className="inline-check">
             <input type="checkbox" {...register("featured")} /> {tr("m271")}
           </label>
+        </div>
+        <div hidden={tab !== 0}>
+          <ProjectContentSettings order={sectionOrder} stores={extensionStores} showStores={layout==="extension"}
+            changeOrder={next=>translationValues.forEach((_,index)=>setValue(`translations.${index}.localized.sectionOrder`,next,{shouldDirty:true}))}
+            changeStores={next=>translationValues.forEach((_,index)=>setValue(`translations.${index}.localized.extensionStores`,next,{shouldDirty:true}))}/>
         </div>
         <fieldset hidden={tab !== 0}>
           <legend>{tr("m272")}</legend>
@@ -357,7 +386,34 @@ export function ProjectEditor({
                   />
                 </label>
               </div>
-              <div hidden={tab !== 6}>
+              <div className="grid gap-3" hidden={tab !== 6}>
+                <label className="field">{product("logo")}
+                  <select {...register(`translations.${index}.localized.logoMediaId`)}>
+                    <option value="">{product("automatic")}</option>
+                    {assets.filter(asset => asset.kind === "image" && (media.some(item=>item.id===asset.id) || asset.id===field.localized?.logoMediaId)).map(asset => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+                  </select>
+                </label>
+                <label className="field">{product("installation")}
+                  <Textarea rows={4} {...register(`translations.${index}.localized.installation`)} />
+                </label>
+                <label className="field">{product("roadmap")}
+                  <Textarea rows={4} {...register(`translations.${index}.localized.roadmap`)} />
+                </label>
+                <label className="field">{product("faq")} · {product("faqSyntax")}
+                  <Textarea rows={4} defaultValue={Object.entries(field.localized?.faq ?? {}).map(([question, answer]) => question + "=" + answer).join("\n")}
+                    onChange={event => setValue(`translations.${index}.localized.faq`, Object.fromEntries(Object.entries(specifications(event.target.value)).filter(([k,v]) => k && v)), {shouldDirty:true})} />
+                </label>
+                <label className="field">{product("issue")}
+                  <Input type="url" placeholder="https://" {...register(`translations.${index}.localized.issueUrl`)} />
+                </label>
+                <StructuredProjectEditor content={translationValues[index]?.localized??{}}
+                  onChange={(key,value)=>setValue(`translations.${index}.localized`,{...translationValues[index]?.localized,[key]:value},{shouldDirty:true})}/>
+                <fieldset>
+                  <legend>{product("hiddenSections")}</legend>
+                  <div className="actions">{hideableSections.map(section=><label key={section} className="inline-check">
+                    <input type="checkbox" value={section} {...register(`translations.${index}.localized.hiddenSections`)}/> {section==="features"?contentCopy.features:product(section)}
+                  </label>)}</div>
+                </fieldset>
                 <SpecEditor
                   locale={field.locale}
                   initial={field.specifications}

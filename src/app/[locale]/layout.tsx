@@ -17,7 +17,7 @@ export default async function Layout({children, params}: LayoutProps<"/[locale]"
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const [t,messages] = await Promise.all([getTranslations(),getMessages()]);
-  const clientKeys = ["language","theme","previous","next","screenshots","close","name","email","message","send","delivered","failed"];
+  const clientKeys = ["language","theme","previous","next","screenshots","close","name","email","message","send","delivered","failed","type","product"];
   const clientMessages = Object.fromEntries(clientKeys.map(key => [key,messages[key]]));
   return (
     <html lang={locale} suppressHydrationWarning>
