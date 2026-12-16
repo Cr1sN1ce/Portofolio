@@ -1,4 +1,4 @@
-# N1cePortfolio 3.1.0
+# N1cePortfolio 3.2.0
 
 Витрина загружает Three.js динамически. Перетащите модель по горизонтали, нажмите на папку, клавишу N1ceClicker или ноутбук N1ceOS. При отсутствии WebGL 2 остаются CSS-сцены и кнопки управления. На сенсорных устройствах разрешение ограничено, а после завершения анимации отрисовка останавливается.
 
@@ -62,4 +62,4 @@ npm run build -- --webpack
 
 ## 3.2.0 Project Experience
 
-Candidate release: see [local setup and integration checks](docs/RELEASE_READINESS_3.2.0.md). Feedback requires migration 018; delivery is opt-in.
+See [integration checks](docs/RELEASE_READINESS_3.2.0.md). Feedback requires migrations 018 and 019. Delivery is opt-in.
